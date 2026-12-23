@@ -80,14 +80,18 @@ async def run_tool(ctx: Context, tool: str, args: dict, out: type[BaseModel],
     headers = ctx.headers or {}
     client = headers.get("x-twiggy-client", "external")
     conv = headers.get("x-twiggy-conversation")
-    user_id, ok, code = None, False, None
+    user_id, ok, code, logged = None, False, None, False
     try:
         async with session_scope() as s:
             user = await auth_svc.resolve_token(s, _bearer(headers))
             user_id = user.id
             profile = await auth_svc.get_profile(s, user.id)
             data = await fn(s, user, profile, client)
-        ok = True
+            # success: the audit row commits with the tool's own changes (one transaction, one round trip less)
+            s.add(ToolCall(user_id=user_id, client=client[:40], conversation_id=(conv or None) and conv[:64],
+                           tool=tool, arguments=args, ok=True, error_code=None,
+                           duration_ms=(time.perf_counter() - t0) * 1000))
+        ok = logged = True
         return out(ok=True, result=data)
     except DomainError as e:
         code = e.code
@@ -97,7 +101,8 @@ async def run_tool(ctx: Context, tool: str, args: dict, out: type[BaseModel],
         code = "INTERNAL_ERROR"
         return out(ok=False, error=ToolError(code="INTERNAL_ERROR", message="Unexpected server error."))
     finally:
-        await _log(user_id, client, conv, tool, args, ok, code, (time.perf_counter() - t0) * 1000)
+        if not logged:     # failures roll the tool's transaction back, so they are audited separately
+            await _log(user_id, client, conv, tool, args, ok, code, (time.perf_counter() - t0) * 1000)
 
 
 # ----------------------------------------------------------------------------- tools
@@ -374,8 +379,9 @@ class BearerAuthMiddleware:
             return await self.app(scope, receive, send)
         headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
         try:
-            async with session_scope() as s:
-                await auth_svc.resolve_token(s, _bearer(headers))
+            if not auth_svc.token_recently_verified(_bearer(headers)):
+                async with session_scope() as s:
+                    await auth_svc.resolve_token(s, _bearer(headers))
         except Unauthorized as e:
             resp = JSONResponse({"error": e.code, "message": e.message}, status_code=401,
                                 headers={"WWW-Authenticate": 'Bearer realm="twiggy", error="invalid_token"'})

@@ -46,22 +46,30 @@ def _loop_id() -> int | None:
 
 
 _engine_loop: int | None = None
+_loop_changed = False
 
 
 def engine() -> AsyncEngine:
-    """The shared engine. asyncpg connections belong to the event loop that opened them, and some
-    serverless runtimes (Vercel) run requests on different loops, so there the engine is rebuilt when
-    the loop changes and connections are never pooled (NullPool) - Neon's pooler does the pooling."""
-    global _engine, _sessionmaker, _engine_loop
+    """The shared engine. On Vercel a small pool is kept so a warm function reuses its Neon connections
+    (a new connection costs a TLS handshake, login and type lookup: several round trips). asyncpg
+    connections belong to the event loop that opened them, so if the runtime ever switches loops the
+    engine is rebuilt and pooling is switched off for the rest of the process (NullPool)."""
+    global _engine, _sessionmaker, _engine_loop, _loop_changed
     st = get_settings()
     loop = _loop_id()
     if _engine is not None and st.on_vercel and loop is not None and _engine_loop not in (None, loop):
         _engine = None                      # the old loop is gone; its connections can't be reused
+        _loop_changed = True
     if _engine is None:
         url, connect_args = normalize_url(st.database_url)
-        if st.on_vercel:
+        if st.on_vercel and _loop_changed:
             from sqlalchemy.pool import NullPool
             _engine = create_async_engine(url, poolclass=NullPool, connect_args=connect_args)
+        elif st.on_vercel:
+            # no pre-ping: it costs a BEGIN/ping/ROLLBACK round trip on every checkout. Connections are
+            # recycled after 2 minutes instead, well before idle network timeouts drop them.
+            _engine = create_async_engine(url, pool_recycle=120, connect_args=connect_args,
+                                          pool_size=3, max_overflow=7)
         else:
             _engine = create_async_engine(url, pool_pre_ping=True, connect_args=connect_args,
                                           pool_size=10, max_overflow=20)

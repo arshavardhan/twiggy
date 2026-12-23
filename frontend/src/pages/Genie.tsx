@@ -88,10 +88,11 @@ export default function Genie() {
       } else if (ev.type === "tool_end") {
         patchLast((m) => {
           const trace = [...m.trace];
-          const idx = trace.map((s) => s.tool).lastIndexOf(ev.tool);
+          // several calls of one tool can run at once (menus): finish the oldest one still running
+          const idx = trace.findIndex((s) => s.tool === ev.tool && s.status === "running");
           const done: TraceStep = { tool: ev.tool, label: ev.label, args: ev.args, status: ev.status,
             summary: ev.summary, error_code: ev.error_code, duration_ms: ev.duration_ms };
-          if (idx >= 0 && trace[idx].status === "running") trace[idx] = done; else trace.push(done);
+          if (idx >= 0) trace[idx] = done; else trace.push(done);
           return { ...m, trace };
         });
         if (ev.status === "error") {

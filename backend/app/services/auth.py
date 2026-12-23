@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import secrets
+import time
 import uuid
 from datetime import timedelta
+from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,18 +57,46 @@ async def login(s: AsyncSession, email: str, password: str) -> tuple[User, str]:
     return user, await issue_token(s, user)
 
 
+# token_hash -> (user_id, token expiry, cached_at). One chat turn checks the same token several times (REST
+# call, MCP initialize, each tool call); on a remote database every lookup is a round trip. Entries live 30 s
+# and logout evicts them, so a revoked token stops working here at once (other instances: within 30 s).
+_TOKEN_CACHE: dict[str, tuple[uuid.UUID, Any, float]] = {}
+_TOKEN_TTL_S = 30.0
+
+
 async def logout(s: AsyncSession, token: str) -> None:
+    _TOKEN_CACHE.pop(hash_token(token), None)
     await s.execute(update(AuthToken).where(AuthToken.token_hash == hash_token(token))
                     .values(revoked_at=clock.now()))
+
+
+def token_recently_verified(token: str | None) -> bool:
+    """True if this token was checked against the database in the last few seconds and is unexpired, so a
+    gate that only needs 'is this token valid?' (the /mcp door) can skip the database. Tools still load the
+    user themselves."""
+    if not token:
+        return False
+    hit = _TOKEN_CACHE.get(hash_token(token))
+    return bool(hit and time.monotonic() - hit[2] < _TOKEN_TTL_S and hit[1] > clock.now())
 
 
 async def resolve_token(s: AsyncSession, token: str | None) -> User:
     if not token:
         raise Unauthorized("AUTH_REQUIRED", "Missing bearer token.")
-    row = (await s.execute(select(AuthToken).where(AuthToken.token_hash == hash_token(token)))).scalar_one_or_none()
-    if not row or row.revoked_at is not None or row.expires_at <= clock.now():
-        raise Unauthorized("INVALID_TOKEN", "Token is invalid, expired or revoked.")
-    user = await s.get(User, row.user_id)
+    h = hash_token(token)
+    hit = _TOKEN_CACHE.get(h)
+    if hit and time.monotonic() - hit[2] < _TOKEN_TTL_S and hit[1] > clock.now():
+        user_id = hit[0]
+    else:
+        row = (await s.execute(select(AuthToken).where(AuthToken.token_hash == h))).scalar_one_or_none()
+        if not row or row.revoked_at is not None or row.expires_at <= clock.now():
+            _TOKEN_CACHE.pop(h, None)
+            raise Unauthorized("INVALID_TOKEN", "Token is invalid, expired or revoked.")
+        user_id = row.user_id
+        if len(_TOKEN_CACHE) > 5000:
+            _TOKEN_CACHE.clear()
+        _TOKEN_CACHE[h] = (user_id, row.expires_at, time.monotonic())
+    user = await s.get(User, user_id)
     if not user:
         raise Unauthorized("INVALID_TOKEN", "Token user no longer exists.")
     return user

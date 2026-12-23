@@ -50,7 +50,7 @@ curl -X POST https://<your-app>.vercel.app/api/eval/token \
 | M4 | Genie: multi-turn edits, one clarifying question when ambiguous, cart preview and "yes" before ordering | ✅ Done |
 | M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000, ignore injected restaurant text | ✅ Done |
 | M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ All 40 intents |
-| G1 | Streaming replies with a readable tool-call trace | ✅ Done |
+| G1 | Streaming replies with a readable tool-call trace | ✅ Done (plain-language steps for users; open the app with `?debug=1` to see MCP tool names and timings) |
 | G2 | Preference memory from past orders | ❌ Not built |
 | G3 | Live order tracking over SSE | ⚠️ Live on the order page; not pushed into the chat |
 | Bonus | Voice ordering (speech in and out, browser Web Speech API) | ✅ Done |
@@ -159,7 +159,7 @@ judged from the database (orders, cart, options shown, tool-call log), not from 
 | Task success | **40 / 40** |
 | Constraint violations (diet, allergen, budget, ETA, closed restaurant, unapproved order) | **0** |
 | Average MCP tool calls per task | 4.5 |
-| Latency (median / p95) | ~0.5 s / ~1.3 s |
+| Latency (median / p95, local) | ~0.2 s / ~0.55 s |
 | Cost | $0 (no LLM calls in this mode) |
 | Extra suites | 40 / 40 authored multi-turn and MCP security scenarios; 7 / 7 bonus-feature scenarios |
 
@@ -182,7 +182,7 @@ silently given ₹500.
 ## Tests
 
 ```powershell
-.\scripts\test.ps1      # backend (pytest, 190 tests) + frontend (vitest, 24 tests, then the production build)
+.\scripts\test.ps1      # backend (pytest, 192 tests) + frontend (vitest, 27 tests, then the production build)
 ```
 
 ---

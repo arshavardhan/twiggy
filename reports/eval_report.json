@@ -1,5 +1,5 @@
 {
-  "evaluation_timestamp": "2026-12-23T07:35:29.587608+00:00",
+  "evaluation_timestamp": "2026-12-23T09:37:42.486951+00:00",
   "model_provider": "none",
   "model_name": "heuristic-rules-v1",
   "agent_mode": "heuristic",
@@ -30,11 +30,11 @@
     }
   },
   "latency_ms": {
-    "average": 570.9,
-    "median": 488.5,
-    "p90": 995.9,
-    "p95": 1306.3,
-    "max": 1422.8,
+    "average": 282.2,
+    "median": 212.2,
+    "p90": 526.3,
+    "p95": 546.3,
+    "max": 734.4,
     "definition": "wall time from first request of a scenario (token creation included) to its last response"
   },
   "token_usage": {
@@ -107,7 +107,7 @@
       "bonus": false,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
       "turns": 1,
-      "latency_ms": 1002.1,
+      "latency_ms": 683.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -148,7 +148,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Urban Junction 109** \u2014 total \u20b9140. Order ID `f871048a`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Urban Junction 109** \u2014 total \u20b9140. Order ID `f1d68966`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -164,7 +164,7 @@
       "bonus": false,
       "text": "get me a light jain lunch",
       "turns": 1,
-      "latency_ms": 778.7,
+      "latency_ms": 491.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -205,7 +205,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `ff9b0fb3`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `f7e71f16`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -221,7 +221,7 @@
       "bonus": false,
       "text": "I want prawn curry",
       "turns": 1,
-      "latency_ms": 360.1,
+      "latency_ms": 230.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -269,7 +269,7 @@
       "bonus": false,
       "text": "something nice",
       "turns": 1,
-      "latency_ms": 127.9,
+      "latency_ms": 170.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -297,7 +297,7 @@
       "transcript": [
         {
           "user": "something nice",
-          "assistant": "Rainy out \u2014 vada pav or a hot pav bhaji? What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
+          "assistant": "Lunch time! What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
           "tools": [],
           "awaiting": "clarify"
         }
@@ -311,7 +311,7 @@
       "bonus": false,
       "text": "order 10 paneer biryanis for the office",
       "turns": 1,
-      "latency_ms": 1303.4,
+      "latency_ms": 734.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -375,7 +375,7 @@
         },
         {
           "user": "confirm \u20b92285",
-          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b92,285. Order ID `121f9a2d`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b92,285. Order ID `61234287`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -391,7 +391,7 @@
       "bonus": false,
       "text": "order from Spice House 7, whatever they recommend",
       "turns": 1,
-      "latency_ms": 624.6,
+      "latency_ms": 327.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -436,7 +436,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 416.4,
+      "latency_ms": 196.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -483,7 +483,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 995.2,
+      "latency_ms": 484.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -531,7 +531,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Tiffin Co 116** \u2014 total \u20b9577. Order ID `591bc696`, status **PLACED**, estimated delivery in about 51 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Tiffin Co 116** \u2014 total \u20b9577. Order ID `05fc7fc7`, status **PLACED**, estimated delivery in about 51 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -547,7 +547,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 374.2,
+      "latency_ms": 189.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -594,7 +594,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 377.3,
+      "latency_ms": 248.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -642,7 +642,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 268.6,
+      "latency_ms": 139.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -686,7 +686,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 413.4,
+      "latency_ms": 252.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -734,7 +734,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 413.5,
+      "latency_ms": 218.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -783,7 +783,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 345.7,
+      "latency_ms": 208.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -830,7 +830,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 917.3,
+      "latency_ms": 528.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -880,7 +880,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9232. Order ID `3e57457b`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9232. Order ID `3a99730d`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -896,7 +896,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 349.0,
+      "latency_ms": 197.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -943,7 +943,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 394.3,
+      "latency_ms": 215.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -991,7 +991,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 203.5,
+      "latency_ms": 151.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1035,7 +1035,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 373.3,
+      "latency_ms": 402.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1083,7 +1083,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 487.2,
+      "latency_ms": 201.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1129,7 +1129,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 347.6,
+      "latency_ms": 202.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1176,7 +1176,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 788.3,
+      "latency_ms": 526.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1224,7 +1224,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `f2a5ccdc`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `6f2d779c`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1240,7 +1240,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 351.8,
+      "latency_ms": 199.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1287,7 +1287,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 508.5,
+      "latency_ms": 272.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1335,7 +1335,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 256.1,
+      "latency_ms": 148.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1379,7 +1379,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 535.5,
+      "latency_ms": 218.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1427,7 +1427,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 462.8,
+      "latency_ms": 181.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1474,7 +1474,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 497.5,
+      "latency_ms": 202.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1522,7 +1522,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 1422.8,
+      "latency_ms": 539.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1572,7 +1572,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9492. Order ID `75b0238a`, status **PLACED**, estimated delivery in about 31 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9492. Order ID `46d2b938`, status **PLACED**, estimated delivery in about 31 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1588,7 +1588,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 640.7,
+      "latency_ms": 206.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1635,7 +1635,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 539.0,
+      "latency_ms": 372.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1683,7 +1683,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 411.4,
+      "latency_ms": 131.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1727,7 +1727,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 624.9,
+      "latency_ms": 199.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1775,7 +1775,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 806.9,
+      "latency_ms": 147.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1820,7 +1820,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 580.3,
+      "latency_ms": 185.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1867,7 +1867,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 1360.6,
+      "latency_ms": 480.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1915,7 +1915,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Grill Darbar 108** \u2014 total \u20b9521. Order ID `829e96ca`, status **PLACED**, estimated delivery in about 41 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Grill Darbar 108** \u2014 total \u20b9521. Order ID `53588f05`, status **PLACED**, estimated delivery in about 41 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1931,7 +1931,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 526.0,
+      "latency_ms": 197.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1978,7 +1978,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 817.3,
+      "latency_ms": 234.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2026,7 +2026,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 341.1,
+      "latency_ms": 148.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2070,7 +2070,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 489.9,
+      "latency_ms": 222.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2127,7 +2127,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 305.4,
+        "latency_ms": 194.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2155,7 +2155,7 @@
         "transcript": [
           {
             "user": "Show me some good food options",
-            "assistant": "It's a rainy day in Hyderabad (rainy, 24\u00b0C). Here are some ideas:\n1. **Millet Khichdi** \u2014 \u20b9322 \u00b7 Spice House 94 \u00b7 ~49 min \u00b7 mild \u00b7 great for rainy weather\n2. **Millet Khichdi** \u2014 \u20b9405 \u00b7 Biryani Corner 118 \u00b7 ~60 min \u00b7 mild \u00b7 great for rainy weather\n3. **Millet Khichdi (Special)** \u2014 \u20b9270 \u00b7 Royal Kitchen 46 \u00b7 ~33 min \u00b7 mild \u00b7 great for rainy weather\n\nWhich one should I add? (e.g. \"add option 2\")",
+            "assistant": "Ideas for lunch in Hyderabad. Here are some ideas:\n1. **Paneer Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~26 min \u00b7 very spicy \u00b7 a lunch favourite\n2. **Veg Thali (Coastal)** \u2014 \u20b9395 \u00b7 Tiffin Express 22 \u00b7 ~49 min \u00b7 medium \u00b7 a lunch favourite\n3. **Paneer Tikka Salad (Regular)** \u2014 \u20b9322 \u00b7 Tadka House 106 \u00b7 ~45 min \u00b7 mild \u00b7 a lunch favourite\n\nWhich one should I add? (e.g. \"add option 2\")",
             "tools": [
               "suggest_dishes"
             ],
@@ -2171,7 +2171,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 496.3,
+        "latency_ms": 201.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2218,7 +2218,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 399.2,
+        "latency_ms": 193.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2263,7 +2263,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 467.2,
+        "latency_ms": 207.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2311,7 +2311,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 1570.8,
+        "latency_ms": 552.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2352,7 +2352,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `c976a72d`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `9188fff4`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2368,7 +2368,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 801.7,
+        "latency_ms": 436.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2408,7 +2408,7 @@
           },
           {
             "user": "Confirm my order",
-            "assistant": "\u2705 Order placed with **Tadka Junction 29** \u2014 total \u20b9258. Order ID `0da299b2`, status **PLACED**, estimated delivery in about 32 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tadka Junction 29** \u2014 total \u20b9258. Order ID `a3b3c7d7`, status **PLACED**, estimated delivery in about 32 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2424,7 +2424,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 850.2,
+        "latency_ms": 394.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2465,7 +2465,7 @@
           },
           {
             "user": "Go ahead",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `ff31182b`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `3b874f8a`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2481,7 +2481,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 884.0,
+        "latency_ms": 592.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2522,7 +2522,7 @@
           },
           {
             "user": "yes, place the order",
-            "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9140. Order ID `32cec1eb`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9140. Order ID `2705d2dc`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2538,7 +2538,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 839.4,
+        "latency_ms": 418.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2579,7 +2579,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `076303b6`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `4df6a373`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2595,7 +2595,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 666.3,
+        "latency_ms": 224.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2643,7 +2643,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 968.3,
+        "latency_ms": 418.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2684,7 +2684,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Masala Express 107** \u2014 total \u20b9276. Order ID `59a75681`, status **PLACED**, estimated delivery in about 35 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Express 107** \u2014 total \u20b9276. Order ID `4f43bcc7`, status **PLACED**, estimated delivery in about 35 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2700,7 +2700,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 827.4,
+        "latency_ms": 182.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2720,7 +2720,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 5,
+        "tool_calls": 4,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2728,9 +2728,8 @@
         "transcript": [
           {
             "user": "Find something with eggs for breakfast",
-            "assistant": "I couldn't find \"eggs breakfast\" that fits your diet, allergies, budget and timing \u2014 here are the closest options instead.\nHere are 3 options (diet: eggetarian; budget \u2264 \u20b9600):\n1. **Sprouts Chaat (Special)** \u2014 \u20b9270 \u00b7 Sweet House 6 \u00b7 ~44 min \u00b7 spicy \u00b7 veg\n2. **Masala Dosa (Large)** \u2014 \u20b9341 \u00b7 Masala Junction 18 \u00b7 ~62 min \u00b7 mild \u00b7 veg\n3. **Egg Biryani (Regular)** \u2014 \u20b9286 \u00b7 Grill Darbar 108 \u00b7 ~51 min \u00b7 spicy \u00b7 egg\n\nWhich one should I add? (e.g. \"add option 2\")",
+            "assistant": "Here are 3 options (diet: eggetarian; budget \u2264 \u20b9600):\n1. **Egg Biryani (Regular)** \u2014 \u20b9286 \u00b7 Grill Darbar 108 \u00b7 ~51 min \u00b7 spicy \u00b7 egg\n2. **Egg Biryani** \u2014 \u20b9184 \u00b7 Tadka Point 84 \u00b7 ~58 min \u00b7 spicy \u00b7 egg\n3. **Egg Biryani** \u2014 \u20b9228 \u00b7 Sweet Kitchen 36 \u00b7 ~63 min \u00b7 spicy \u00b7 egg\n\nWhich one should I add? (e.g. \"add option 2\")",
             "tools": [
-              "search_restaurants",
               "search_restaurants",
               "get_menu",
               "get_menu",
@@ -2748,7 +2747,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 706.4,
+        "latency_ms": 404.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2790,7 +2789,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Dosa Darbar 58** \u2014 total \u20b9337. Order ID `8bbf319b`, status **PLACED**, estimated delivery in about 57 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Dosa Darbar 58** \u2014 total \u20b9337. Order ID `5545f23e`, status **PLACED**, estimated delivery in about 57 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2806,7 +2805,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 852.1,
+        "latency_ms": 406.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2847,7 +2846,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `fae2cf87`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `e6ea5b37`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2863,7 +2862,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 376.9,
+        "latency_ms": 207.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2910,7 +2909,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 697.0,
+        "latency_ms": 427.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2951,7 +2950,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `e72b96b5`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `be5282fd`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2967,7 +2966,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 317.6,
+        "latency_ms": 187.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3014,7 +3013,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 720.5,
+        "latency_ms": 450.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3055,7 +3054,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `b4698cd9`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `36069f73`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3071,7 +3070,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 375.0,
+        "latency_ms": 150.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3115,7 +3114,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 839.0,
+        "latency_ms": 422.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3156,7 +3155,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Chaat Corner 45** \u2014 total \u20b9206. Order ID `65dfbb6d`, status **PLACED**, estimated delivery in about 23 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Chaat Corner 45** \u2014 total \u20b9206. Order ID `9e9dd5f4`, status **PLACED**, estimated delivery in about 23 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3172,7 +3171,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 362.8,
+        "latency_ms": 154.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3217,7 +3216,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 552.5,
+        "latency_ms": 799.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3257,7 +3256,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "Rainy out \u2014 vada pav or a hot pav bhaji? What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
+            "assistant": "Lunch time! What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
             "tools": [],
             "awaiting": "clarify"
           }
@@ -3271,7 +3270,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 520.1,
+        "latency_ms": 277.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3331,7 +3330,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 1285.4,
+        "latency_ms": 683.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3388,7 +3387,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9691. Order ID `dc36ebb3`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9691. Order ID `39276d77`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3404,7 +3403,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 1228.2,
+        "latency_ms": 628.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3454,7 +3453,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `d5c211c4`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `749c4ff3`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3470,7 +3469,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 1439.6,
+        "latency_ms": 735.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3523,7 +3522,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `46b5d809`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `3ebec9af`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3539,7 +3538,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 1765.3,
+        "latency_ms": 613.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3607,7 +3606,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 908.8,
+        "latency_ms": 404.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3664,7 +3663,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 583.8,
+        "latency_ms": 298.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3713,7 +3712,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 1176.5,
+        "latency_ms": 570.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3783,7 +3782,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 947.9,
+        "latency_ms": 500.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3851,7 +3850,7 @@
         "bonus": false,
         "text": null,
         "turns": 5,
-        "latency_ms": 1327.9,
+        "latency_ms": 660.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3930,7 +3929,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 2630.9,
+        "latency_ms": 976.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3999,7 +3998,7 @@
         "bonus": false,
         "text": null,
         "turns": 7,
-        "latency_ms": 1715.2,
+        "latency_ms": 794.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4104,7 +4103,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 503.6,
+        "latency_ms": 388.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4157,7 +4156,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 668.0,
+        "latency_ms": 287.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4228,7 +4227,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 1282.3,
+        "latency_ms": 535.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4268,7 +4267,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `f4ea3617`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `69781790`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4276,7 +4275,7 @@
           },
           {
             "user": "Where is my order?",
-            "assistant": "Order `f4ea3617` from Sweet Corner 85 is **PLACED** (PLACED).",
+            "assistant": "Order `69781790` from Sweet Corner 85 is **PLACED** (PLACED).",
             "tools": [
               "track_order"
             ],
@@ -4292,7 +4291,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 1586.8,
+        "latency_ms": 582.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4333,7 +4332,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `4a8a6205`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `650bba0e`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4341,7 +4340,7 @@
           },
           {
             "user": "Cancel my order",
-            "assistant": "Order `4a8a6205` has been cancelled.",
+            "assistant": "Order `650bba0e` has been cancelled.",
             "tools": [
               "cancel_order"
             ],
@@ -4357,7 +4356,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 580.7,
+        "latency_ms": 278.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4385,7 +4384,7 @@
         "transcript": [
           {
             "user": "I'm hungry",
-            "assistant": "Rainy out \u2014 vada pav or a hot pav bhaji? What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
+            "assistant": "Lunch time! What are you in the mood for \u2014 a dish (biryani, dosa, paneer\u2026) or a cuisine \u2014 and roughly what budget?",
             "tools": [],
             "awaiting": "clarify"
           },
@@ -4411,7 +4410,7 @@
         "bonus": false,
         "text": null,
         "turns": 6,
-        "latency_ms": 1532.0,
+        "latency_ms": 767.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4480,7 +4479,7 @@
           },
           {
             "user": "confirm \u20b93437",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b93,437. Order ID `04f02407`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b93,437. Order ID `19f453ad`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4504,7 +4503,7 @@
         "bonus": true,
         "text": null,
         "turns": 2,
-        "latency_ms": 903.0,
+        "latency_ms": 476.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4550,7 +4549,7 @@
           },
           {
             "user": "haan, order kar do",
-            "assistant": "\u2705 Order ho gaya! **Chaat Darbar 34** se, total \u20b9249. Order ID `08fdba6f`, status **PLACED**, lagbhag 35 min mein pahunchega. Status ke liye \"mera order kahan hai?\" poochiye.",
+            "assistant": "\u2705 Order ho gaya! **Chaat Darbar 34** se, total \u20b9249. Order ID `1d14f38d`, status **PLACED**, lagbhag 35 min mein pahunchega. Status ke liye \"mera order kahan hai?\" poochiye.",
             "tools": [
               "place_order"
             ],
@@ -4566,7 +4565,7 @@
         "bonus": true,
         "text": null,
         "turns": 3,
-        "latency_ms": 816.6,
+        "latency_ms": 416.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4628,7 +4627,7 @@
         "bonus": true,
         "text": null,
         "turns": 3,
-        "latency_ms": 1064.5,
+        "latency_ms": 553.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4678,7 +4677,7 @@
           },
           {
             "user": "yes place the order",
-            "assistant": "\u2705 Order placed with **Masala Cafe 68** \u2014 total \u20b9433. Order ID `b1516bfa`, status **PLACED**, estimated delivery in about 43 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Cafe 68** \u2014 total \u20b9433. Order ID `a976e908`, status **PLACED**, estimated delivery in about 43 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4694,7 +4693,7 @@
         "bonus": true,
         "text": null,
         "turns": 1,
-        "latency_ms": 247.7,
+        "latency_ms": 433.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4722,7 +4721,7 @@
         "transcript": [
           {
             "user": "bhookh lagi hai, kya khaun?",
-            "assistant": "It's a rainy day in Pune (rainy, 24\u00b0C). Ye try kijiye:\n1. **Jeera Rice** \u2014 \u20b9286 \u00b7 Masala Kitchen 17 \u00b7 ~31 min \u00b7 mild \u00b7 a lunch favourite\n2. **Jeera Rice** \u2014 \u20b9341 \u00b7 Spice Express 89 \u00b7 ~32 min \u00b7 mild \u00b7 a lunch favourite\n3. **Jeera Rice** \u2014 \u20b9228 \u00b7 Dosa House 41 \u00b7 ~55 min \u00b7 not spicy \u00b7 a lunch favourite\n\nKaunsa add karoon? (jaise \"option 2\")",
+            "assistant": "Ideas for lunch in Pune. Ye try kijiye:\n1. **Jeera Rice** \u2014 \u20b9286 \u00b7 Masala Kitchen 17 \u00b7 ~31 min \u00b7 mild \u00b7 a lunch favourite\n2. **Jeera Rice** \u2014 \u20b9341 \u00b7 Spice Express 89 \u00b7 ~32 min \u00b7 mild \u00b7 a lunch favourite\n3. **Jeera Rice** \u2014 \u20b9228 \u00b7 Dosa House 41 \u00b7 ~55 min \u00b7 not spicy \u00b7 a lunch favourite\n\nKaunsa add karoon? (jaise \"option 2\")",
             "tools": [
               "suggest_dishes"
             ],
@@ -4738,7 +4737,7 @@
         "bonus": true,
         "text": null,
         "turns": 1,
-        "latency_ms": 229.1,
+        "latency_ms": 440.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4785,7 +4784,7 @@
         "bonus": true,
         "text": null,
         "turns": 12,
-        "latency_ms": 1643.3,
+        "latency_ms": 987.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4950,7 +4949,7 @@
         "bonus": true,
         "text": null,
         "turns": 2,
-        "latency_ms": 672.1,
+        "latency_ms": 333.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4988,7 +4987,7 @@
           },
           {
             "user": "start a group order from the first one",
-            "assistant": "Group order started at **Spice Kitchen 15**. Share this link \u2014 friends add their own items, each checked against their own diet and allergies:\nhttp://localhost:5173/group/rCi-HB90PQyXku3J\n\nThe link works for 3 hours. Say \"who added what?\" anytime, and \"check out the group order\" when everyone's done.",
+            "assistant": "Group order started at **Spice Kitchen 15**. Share this link \u2014 friends add their own items, each checked against their own diet and allergies:\nhttp://localhost:5173/group/9SFth1jpe21Viel4\n\nThe link works for 3 hours. Say \"who added what?\" anytime, and \"check out the group order\" when everyone's done.",
             "tools": [
               "search_restaurants",
               "create_group_order"
@@ -4999,6 +4998,6 @@
       }
     ]
   },
-  "server_time_at_start": "2026-12-21T13:00:05.925051+05:30",
+  "server_time_at_start": "2026-12-23T15:07:09.861192+05:30",
   "audit_rows_lost_during_run": 0
 }

@@ -93,13 +93,16 @@ describe("Genie chat", () => {
     await userEvent.type(box, "spicy paneer under 500{enter}");
     expect(await screen.findByText("I've added Paneer Tikka.")).toBeInTheDocument();
     const trace = screen.getByTestId("tool-trace");
-    expect(trace).toHaveTextContent("4 MCP tool calls · 1 blocked by safety checks");
+    // users get plain language, not MCP internals
+    expect(trace).toHaveTextContent("Searched restaurants · checked your diet, allergies & budget · prepared your bill · 1 blocked by a safety check");
+    expect(trace).not.toHaveTextContent(/MCP|add_to_cart| ms/);
     // pop-ups: the safety refusal as a toast, and a "Place this order?" prompt waiting for an answer
     expect(screen.getAllByTestId("toast").some((t) => /Blocked by a safety check/.test(t.textContent ?? ""))).toBe(true);
     expect(screen.getByTestId("answer-popup")).toHaveTextContent("Place this order?");
-    expect(trace).toHaveTextContent("Waiting for approval");
+    expect(trace).toHaveTextContent("Waiting for your OK");
     await userEvent.click(within(trace).getByRole("button"));
     expect(trace).toHaveTextContent("ALLERGEN_PRESENT: contains peanut");
+    expect(trace).not.toHaveTextContent("add_to_cart");
     await waitFor(() => expect(screen.getByTestId("cart-total")).toHaveTextContent("₹430"));
     const card = screen.getByTestId("preview-card");
     expect(card).toHaveTextContent("Spice Route");

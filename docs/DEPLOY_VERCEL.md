@@ -129,6 +129,10 @@ vercel --prod
 
 ## Things to know
 
+- **Region: keep the API next to the database.** `vercel.json` pins functions to `sin1` (Singapore), the same
+  place as the Neon database (`ap-southeast-1`). Each Genie step makes dozens of small queries, so with the API in
+  Washington DC (Vercel's default `iad1`) every step took 5–10 s. If your Neon project is in another region, change
+  `"regions"` to the matching Vercel region. Check it under Vercel → Project → Settings → Functions → Function Region.
 - **Vercel plan:** Hobby is for personal, non-commercial use; use Pro for a commercial deployment. Pro also allows
   longer functions (`maxDuration` up to 800 s).
 - **Preview deployments** get their own Neon branch if you enable it; run step 4 against that branch or previews will
