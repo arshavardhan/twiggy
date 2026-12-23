@@ -324,8 +324,11 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
     budget = explicit_budget or profile["default_budget"]  # profile default: soft, the cart asks before going over
     qty = int(c.get("quantity") or 1)
     lo, hi = _spice_bounds(c.get("spice"))
+    # Minimum delivery (₹25) + platform fee (₹5) is ₹30 below the free-delivery threshold; subtract it
+    # when filtering restaurants so the top results actually have dishes that fit after fees.
+    search_budget = explicit_budget - 30 if (explicit_budget is not None and 35 < explicit_budget < 499) else budget
     base = {"city": c.get("city"), "cuisine": c.get("cuisine"), "max_eta_minutes": c.get("max_eta_minutes"),
-            "max_budget": budget, "min_spice": lo, "max_spice": hi, "diet": c.get("diet"),
+            "max_budget": search_budget, "min_spice": lo, "max_spice": hi, "diet": c.get("diet"),
             "exclude_allergens": c.get("exclude_allergens") or None, "limit": 12}
     notes = []
     guessed = False          # True when options are not exactly what was asked -> show them, never auto-add
@@ -420,21 +423,22 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
     rests = res["restaurants"]
     dishes = []
     q = (partial if query_missing and partial else None) if query_missing else c.get("query")
-    menu_args = {"eligible_only": True, "max_price": budget, "min_spice": lo, "max_spice": hi, "query": q,
-                 "cuisine": base["cuisine"], "diet": c.get("diet"),
-                 "exclude_allergens": c.get("exclude_allergens") or None}
-    # Fetch top 2 menus concurrently when ordering now (1 search + 2 get_menu + add + preview = 5 calls),
-    # or top 3 when browsing; only probe remaining restaurants if none of the first batch fits after fees/ETA.
-    batch = 2 if c.get("order_now") else 3
-    batches = [rests[:batch], rests[batch:10]]
-    for group in batches:
-        if not group or dishes:
-            break
-        menus = await asyncio.gather(*(rt["mcp"].call("get_menu", {"restaurant_id": r["restaurant_id"], **menu_args})
-                                       for r in group))
-        for r, m in zip(group, menus):
+    found_rests = 0
+    def _menu_args(r):
+        return {"restaurant_id": r["restaurant_id"], "eligible_only": True, "max_price": budget, "min_spice": lo,
+                "max_spice": hi, "query": q, "cuisine": base["cuisine"], "diet": c.get("diet"),
+                "exclude_allergens": c.get("exclude_allergens") or None}
+
+    # stop once 2 restaurants (when ordering now -> ≤ 5 tool calls total) or 3 (browsing) have a dish that fits.
+    need = 2 if c.get("order_now") else 3
+    pending = list(rests[:6])
+    while pending and found_rests < need:
+        batch, pending = pending[:need - found_rests], pending[need - found_rests:]
+        menus = await asyncio.gather(*(rt["mcp"].call("get_menu", _menu_args(r)) for r in batch))
+        for r, m in zip(batch, menus):
             if not m.get("ok"):
                 continue
+            before = len(dishes)
             mr = m["result"]
             for d in mr["dishes"]:
                 sub = d["price"] * qty
@@ -461,6 +465,8 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
                                "eta_minutes": d.get("eta_minutes") or r["eta_minutes"], "est_total": est,
                                "rating": d.get("rating"),
                                "score": round(score, 3)})
+            if len(dishes) > before:
+                found_rests += 1
     dishes.sort(key=lambda x: -x["score"])
     picked, seen = [], set()
     for d in dishes:
