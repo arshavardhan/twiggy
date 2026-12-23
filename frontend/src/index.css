@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, sans-serif;
+  --color-ink: #1f1a17;
+  --color-ink-soft: #5b524b;
+  --color-cream: #faf6f0;
+  --color-paper: #ffffff;
+  --color-line: #ece4d9;
+  --color-saffron: #e8590c;
+  --color-saffron-dark: #c2470a;
+  --color-saffron-soft: #fff1e6;
+  --color-leaf: #2f7d4f;
+  --color-leaf-soft: #e8f5ec;
+  --color-chili: #c92a2a;
+  --color-chili-soft: #fdecec;
+  --color-turmeric: #b7791f;
+  --color-turmeric-soft: #fdf6e3;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
+
+.md strong { font-weight: 700; }
+.md code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.85em; background: var(--color-cream); padding: 0 0.25rem; border-radius: 0.25rem; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+.dot { animation: pulse-dot 1.2s infinite; }
+.dot:nth-child(2) { animation-delay: .2s } .dot:nth-child(3) { animation-delay: .4s }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }

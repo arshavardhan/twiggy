@@ -1,0 +1,23 @@
+# secrets (keep only the example)
+.env
+.env.*
+!.env.example
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+# Node / build
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+# Vercel (created by `vercel link` / `vercel dev`)
+.vercel/
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
