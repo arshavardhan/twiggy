@@ -5,9 +5,9 @@ orders are exposed as **MCP tools**, so any MCP client (Claude Desktop, Cursor, 
 Twiggy's own web agent, uses the same tools. Allergies, diet, budget and the "confirm before ordering" rule are
 enforced in backend code, not just in prompts.
 
-- **Live app:** https://&lt;your-app&gt;.vercel.app  ← replace after deploying
-- **MCP endpoint:** `https://<your-app>.vercel.app/mcp` (Streamable HTTP, Bearer token)
-- **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Live app:** https://twiggy-two-tau.vercel.app
+- **MCP endpoint:** `https://twiggy-two-tau.vercel.app/mcp` (Streamable HTTP, Bearer token)
+- **Architecture:** [below](#architecture), with the full version in [ARCHITECTURE.md](ARCHITECTURE.md)
 
 **Stack:** FastAPI · PostgreSQL (Neon) · SQLAlchemy + Alembic · official MCP Python SDK · LangGraph + Gemini (with a
 rule-based fallback) · React + TypeScript + Vite + Tailwind · deployed on Vercel.
@@ -27,7 +27,7 @@ These are public demo accounts. You can also sign up with any email.
 **Test token (for MCP and automated tests).** This creates a fresh user with the given profile:
 
 ```bash
-curl -X POST https://<your-app>.vercel.app/api/eval/token \
+curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # -> {"token":"tg_..."}
@@ -58,6 +58,123 @@ curl -X POST https://<your-app>.vercel.app/api/eval/token \
 | Bonus | Group orders from a shared link; each friend's diet and allergies are checked | ✅ Done |
 | Bonus | Suggestions by time of day and weather (Open-Meteo) | ✅ Done |
 | Extra | One order from several restaurants (each delivers separately) | ✅ Done |
+
+---
+
+## Architecture
+
+```
+ Claude Desktop / Cursor / MCP Inspector            Genie web app (React + Vite)
+            │  Streamable HTTP, Bearer token               │  REST + SSE, Bearer token
+            ▼                                              ▼
+ ┌──────────── FastAPI (one app; on Vercel, one Python function in sin1) ────────────┐
+ │  /mcp ── Bearer auth ── MCP server (13 tools: the 8 required + 5 extra)            │
+ │            ▲                                                                       │
+ │            │ the same MCP tools, with the signed-in user's token                  │
+ │  /api/genie/chat ── LangGraph agent (Genie) ── MCP client                          │
+ │  /api/*  auth · profile · eval token · cart · orders · SSE · groups · suggestions │
+ │            ▼ every write                                                           │
+ │  services: catalog · cart · orders (confirmations, lifecycle, simulator) · groups  │
+ │            ▼                                                                       │
+ │  safety.py (pure functions): diet · allergens · opening hours · budget             │
+ └───────────────────────────────────────┬────────────────────────────────────────────┘
+                                         ▼
+                     PostgreSQL (Neon, ap-southeast-1) · SQLAlchemy 2 async · Alembic
+```
+
+The three pieces from the brief:
+
+1. **Commerce backend:** FastAPI services for catalogue, cart, orders (confirmation, lifecycle, simulator) and auth,
+   on Postgres.
+2. **MCP server:** the product surface. External assistants order food through it.
+3. **Genie:** Twiggy's own web agent. It doesn't touch the database for commerce; it calls the same MCP tools as any
+   external client, so anything Genie can do, an MCP client can do, under the same checks.
+
+Two rules hold everywhere:
+
+- **Safety lives in backend code.** Every cart write, preview and placement runs `safety.py`. Neither the LLM nor the
+  UI decides what is safe.
+- **The user comes from the token on each request.** Tools never take a user id, so one user can't act as another.
+
+### Data model
+
+| Table | Holds |
+|---|---|
+| `users`, `auth_tokens` | Email + Argon2 password hash; opaque session tokens stored as SHA-256 with expiry |
+| `profiles` | Address, city, diet (`veg` / `jain` / `eggetarian` / `nonveg`), allergens, default budget, `version` |
+| `restaurants`, `dishes` | The dataset (R001–R120, D0001–D3000) kept verbatim, plus parsed hours and inferred allergens |
+| `carts`, `cart_items` | One cart per user (may span restaurants), with a `version` |
+| `confirmations` | `cnf_…` id bound to the user, cart version, profile version and a hash of the cart; status and expiry |
+| `orders`, `order_status_history` | Item snapshot, totals, per-restaurant breakdown, unique `confirmation_id`, status timeline |
+| `group_orders`, `group_items` | Shared-link group orders; each item keeps its owner's diet and allergens |
+| `conversations`, `messages`, `tool_calls` | Genie chat state, messages with steps, audit log of every MCP call |
+
+### Guardrails (in code)
+
+| Rule | Enforcement |
+|---|---|
+| Diet | veg → veg only; jain → veg **and** Jain-friendly; eggetarian → veg or egg; unknown never passes a restricted diet |
+| Allergens | Dataset tags plus synonyms ("nuts" → peanut + tree nut); missing allergen info counts as unsafe |
+| Budget | Total including fees; a budget stated in the request filters search; the profile budget asks before going over |
+| Above ₹2,000 | A second confirmation that restates the amount (`high_value_ack`) |
+| Closed restaurants | Checked on add, on preview and again inside the `place_order` transaction |
+| Prompt injection | Restaurant text is returned only as `untrusted_description`; the LLM only produces a structured intent and can never approve an order |
+
+### Why the confirmation id lives in code
+
+An LLM can be talked into "the user already said yes", so approval can't depend on the model:
+
+```
+preview_order ─► PENDING ─(the user's own "yes")─► APPROVED ─► place_order ─► CONSUMED
+                   ├─ cart or profile changes ─► INVALIDATED
+                   └─ after 10 minutes ────────► EXPIRED
+```
+
+- The id is random and bound to the exact cart, so the user never pays for something other than what they saw.
+- `place_order` locks the rows, re-checks everything and consumes the id in one transaction. A unique constraint on
+  `orders.confirmation_id` means ten concurrent attempts give exactly one order (tested).
+- In Genie, "yes" is a deterministic phrase check on the user's own message, not an LLM judgement.
+
+### How Genie decides to ask or act
+
+The LangGraph graph decides which tools run and in what order. The LLM (Gemini, or the rule-based parser without a key)
+only turns the message into a structured intent.
+
+```
+START → understand ─┬─ search (→ add → preview, if the user asked to order)
+                    ├─ select · change quantity · swap · remove → preview
+                    ├─ approve (only if the deterministic "yes" check passed) → place_order
+                    ├─ track · cancel · view cart · group order
+                    └─ clarify (once) · small talk → END
+```
+
+- **Act** when the request has something concrete: a dish, cuisine, budget, time or restaurant.
+- **Ask one question** when it doesn't ("something nice"), then act on the best reading.
+- **Never order without approval:** every cart change produces a fresh preview, and Genie waits for "yes".
+- **Never guess silently:** if a dish doesn't exist, Genie says so and offers alternatives without adding them.
+
+Users see plain-language progress ("Searched restaurants · checked your diet, allergies & budget · prepared your
+bill"). Add `?debug=1` to the URL to see MCP tool names and timings.
+
+### ETA and fees
+
+- **ETA** = the dish's prep time + travel time (haversine distance × 1.3 road factor at 20 km/h).
+- **Fees** (the dataset has none, so these are the app's own): delivery ₹25 + ₹6/km beyond 3 km, capped at ₹60,
+  free above ₹499, per restaurant; platform fee ₹5 per order.
+- **Order status:** `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, driven by a simulator and pushed
+  over SSE.
+
+### Trade-offs
+
+| Decision | Why | Cost |
+|---|---|---|
+| Genie uses MCP instead of calling services directly | One set of rules for every client; the web app proves the MCP server works | An extra hop per tool call (in-process, so small) |
+| The graph decides tool order; the LLM only extracts intent | Predictable, testable, injection-resistant | Less flexible for unusual requests |
+| Rule-based parser as a fallback to Gemini | Works without a key or when the LLM is down; reproducible evals | Phrasings outside the rules are understood less well |
+| Opaque tokens in Postgres instead of JWTs | Real logout and revocation; one token for REST and MCP | A lookup per request (cached 30 s per instance) |
+| Unverifiable allergens block everything | Never presents a dish as safe without data | Users with untracked allergies get no suggestions |
+| Functions pinned to Vercel `sin1`, next to Neon | Each step makes many small queries; from the US region a step took 5–10 s | Users far from Singapore wait slightly longer for the first byte |
+| In-memory rate limits | Simple, no extra service | Per instance, not global |
 
 ---
 
@@ -102,10 +219,10 @@ Never commit `.env`; it is git-ignored.
 
 1. Import this repo in Vercel and add the **Neon** integration (sets `DATABASE_URL`).
 2. Set `GEMINI_API_KEY`, `TWIGGY_GEMINI_MODEL`, `TWIGGY_EVAL_TOKEN_ENABLED=true` and
-   `TWIGGY_FRONTEND_URL=https://<your-app>.vercel.app`.
+   `TWIGGY_FRONTEND_URL=https://twiggy-two-tau.vercel.app`.
 3. Prepare the database once from your PC: `.\scripts\vercel-db-setup.ps1 "<Neon unpooled URL>"` (migrations,
    dataset, demo logins). Check it any time with `.\scripts\verify-neon.ps1`.
-4. Deploy, then run `.\scripts\smoke.ps1 https://<your-app>.vercel.app`. It checks health, the dataset, MCP auth, a
+4. Deploy, then run `.\scripts\smoke.ps1 https://twiggy-two-tau.vercel.app`. It checks health, the dataset, MCP auth, a
    Genie order and an allergy trap.
 
 Details: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
@@ -135,9 +252,9 @@ Extra tools: `remove_from_cart`, `suggest_dishes`, `create_group_order`, `group_
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector` → transport *Streamable HTTP*, URL `…/mcp`, header
   `Authorization: Bearer tg_...`.
 - **Cursor** (`~/.cursor/mcp.json`):
-  `{"mcpServers":{"twiggy":{"url":"https://<your-app>.vercel.app/mcp","headers":{"Authorization":"Bearer tg_..."}}}}`
+  `{"mcpServers":{"twiggy":{"url":"https://twiggy-two-tau.vercel.app/mcp","headers":{"Authorization":"Bearer tg_..."}}}}`
 - **Claude Desktop** (via `mcp-remote`):
-  `{"mcpServers":{"twiggy":{"command":"npx","args":["-y","mcp-remote","https://<your-app>.vercel.app/mcp","--header","Authorization:${AUTH}"],"env":{"AUTH":"Bearer tg_..."}}}}`
+  `{"mcpServers":{"twiggy":{"command":"npx","args":["-y","mcp-remote","https://twiggy-two-tau.vercel.app/mcp","--header","Authorization:${AUTH}"],"env":{"AUTH":"Bearer tg_..."}}}}`
 
 ---
 
