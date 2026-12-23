@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-twiggy-dev-password}
+      POSTGRES_DB: twiggy
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TWIGGY_DATABASE_URL: postgresql+asyncpg://twiggy:${POSTGRES_PASSWORD:-twiggy-dev-password}@db:5432/twiggy
+      TWIGGY_MCP_INTERNAL_URL: http://127.0.0.1:8000/mcp/
+      TWIGGY_CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      TWIGGY_FRONTEND_URL: http://localhost:8080
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:

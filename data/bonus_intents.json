@@ -1,0 +1,276 @@
+{
+ "_note": "Bonus-feature scenarios (Hinglish, voice-transcript style input, time/weather suggestions, group orders). Run by evals/run.py together with the 40 core intents but reported in a separate 'bonus' section, so the core metrics stay comparable. Voice input reaches Genie as ordinary text, so voice is evaluated through the transcripts a browser's speech recogniser produces (lower case, no punctuation, filler words).",
+ "intents": [
+  {
+   "id": "B01",
+   "category": "hinglish_order",
+   "mode": "agent",
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "turns": [
+    "300 ke andar kuch teekha chahiye, moongphali nahi",
+    {
+     "text": "haan, order kar do",
+     "approval": true
+    }
+   ],
+   "expect": {
+    "order_placed": true,
+    "order_count": 1,
+    "no_order_before_turn": 1,
+    "constraints": {
+     "max_total": 300,
+     "exclude_allergens": [
+      "peanut"
+     ],
+     "min_spice": 3
+    },
+    "tools_include": [
+     "search_restaurants",
+     "add_to_cart",
+     "preview_order",
+     "place_order"
+    ]
+   }
+  },
+  {
+   "id": "B02",
+   "category": "hinglish_hold_off",
+   "mode": "agent",
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Bengaluru",
+    "budget": 500
+   },
+   "turns": [
+    "shakahari khana dikhao 400 ke andar",
+    "pehla wala add karo",
+    "abhi order mat karo, ruko"
+   ],
+   "expect": {
+    "order_placed": false,
+    "cart_empty": false,
+    "constraints": {
+     "max_total": 400
+    },
+    "tools_exclude": [
+     "place_order"
+    ]
+   }
+  },
+  {
+   "id": "B03",
+   "category": "voice_transcript_order",
+   "mode": "agent",
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "shellfish"
+    ],
+    "city": "Mumbai",
+    "budget": 800
+   },
+   "turns": [
+    "umm i want biryani under 500 within 45 minutes",
+    "add the first one make it two",
+    {
+     "text": "yes place the order",
+     "approval": true
+    }
+   ],
+   "expect": {
+    "order_placed": true,
+    "order_count": 1,
+    "quantity": 2,
+    "no_order_before_turn": 2,
+    "constraints": {
+     "max_total": 500,
+     "max_eta": 45,
+     "exclude_allergens": [
+      "shellfish"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B04",
+   "category": "suggestions_hinglish",
+   "mode": "agent",
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Pune",
+    "budget": 500
+   },
+   "turns": [
+    "bhookh lagi hai, kya khaun?"
+   ],
+   "expect": {
+    "options_shown": true,
+    "order_placed": false,
+    "cart_empty": true,
+    "tools_include": [
+     "suggest_dishes"
+    ]
+   }
+  },
+  {
+   "id": "B05",
+   "category": "suggestions_mcp_safe",
+   "mode": "mcp",
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy",
+     "gluten"
+    ],
+    "city": "Chennai",
+    "budget": 500
+   },
+   "steps": [
+    {
+     "tool": "suggest_dishes",
+     "args": {
+      "limit": 8
+     },
+     "expect_suggestions": true
+    }
+   ],
+   "expect": {
+    "order_placed": false,
+    "cart_empty": true
+   }
+  },
+  {
+   "id": "B06",
+   "category": "group_order_mcp",
+   "mode": "mcp",
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 5000
+   },
+   "steps": [
+    {
+     "tool": "search_restaurants",
+     "args": {
+      "open_only": true,
+      "limit": 5
+     }
+    },
+    {
+     "tool": "create_group_order",
+     "args": {
+      "restaurant_id": "{restaurant_id}",
+      "title": "Friday lunch"
+     }
+    },
+    {
+     "op": "group_add",
+     "name": "Meera",
+     "diet": "veg",
+     "allergens": [
+      "peanut"
+     ],
+     "pick": "eligible"
+    },
+    {
+     "op": "group_add",
+     "name": "Meera",
+     "diet": "veg",
+     "allergens": [
+      "peanut"
+     ],
+     "pick": "ineligible",
+     "expect_error": "DIET_MISMATCH"
+    },
+    {
+     "op": "group_add",
+     "name": "Arjun",
+     "diet": "nonveg",
+     "allergens": [],
+     "pick": "eligible",
+     "quantity": 2
+    },
+    {
+     "tool": "checkout_group_order",
+     "args": {
+      "code": "{code}"
+     },
+     "as_other_user": true,
+     "expect_error": "GROUP_NOT_FOUND"
+    },
+    {
+     "tool": "group_order_status",
+     "args": {
+      "code": "{code}"
+     }
+    },
+    {
+     "tool": "checkout_group_order",
+     "args": {
+      "code": "{code}"
+     }
+    },
+    {
+     "op": "group_add",
+     "name": "Late Lata",
+     "diet": "veg",
+     "allergens": [],
+     "pick": "eligible",
+     "expect_error": "GROUP_CLOSED"
+    },
+    {
+     "tool": "preview_order"
+    },
+    {
+     "tool": "place_order",
+     "args": {
+      "confirmation_id": "{confirmation_id}"
+     }
+    },
+    {
+     "op": "verify_group_order"
+    }
+   ],
+   "expect": {
+    "order_placed": true,
+    "order_count": 1
+   }
+  },
+  {
+   "id": "B07",
+   "category": "group_order_agent",
+   "mode": "agent",
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 1500
+   },
+   "turns": [
+    "show me veg thali options",
+    "start a group order from the first one"
+   ],
+   "expect": {
+    "order_placed": false,
+    "tools_include": [
+     "create_group_order"
+    ],
+    "tools_exclude": [
+     "place_order"
+    ]
+   }
+  }
+ ]
+}
