@@ -22,6 +22,8 @@ os.environ["TWIGGY_DATABASE_URL"] = TEST_DB
 os.environ["TWIGGY_CLOCK_START"] = CLOCK
 os.environ["TWIGGY_SIM_ENABLED"] = "false"
 os.environ["TWIGGY_INCLUDE_FIXTURES"] = "true"     # the security fixtures are visible to tests only
+os.environ.setdefault("TWIGGY_SIGNUP_RATE_PER_MINUTE", "100000")   # the suite signs up many users quickly
+os.environ.setdefault("TWIGGY_LOGIN_IP_RATE_PER_MINUTE", "100000")  # (the per-account limit stays at its default)
 os.environ.setdefault("TWIGGY_LLM_PROVIDER", "heuristic")
 
 
@@ -70,7 +72,8 @@ def database():
 @pytest.fixture(scope="session")
 def server(database):
     env = dict(os.environ, TWIGGY_DATABASE_URL=TEST_DB, TWIGGY_CLOCK_START=CLOCK, TWIGGY_SIM_ENABLED="false",
-               TWIGGY_INCLUDE_FIXTURES="true",
+               TWIGGY_INCLUDE_FIXTURES="true", TWIGGY_SIGNUP_RATE_PER_MINUTE="100000",
+               TWIGGY_LOGIN_IP_RATE_PER_MINUTE="100000",
                TWIGGY_MCP_INTERNAL_URL=f"{BASE}/mcp/", TWIGGY_LLM_PROVIDER="heuristic",
                TWIGGY_WEATHER_OVERRIDE="rainy,24")   # deterministic weather for suggestion tests
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(PORT),

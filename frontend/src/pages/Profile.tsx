@@ -40,7 +40,7 @@ export default function Profile() {
           <label className="block"><span className="mb-1 block text-sm font-medium text-ink-soft">Diet</span>
             <select value={f.diet} onChange={set("diet")} className="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm">
               {DIETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-          <Field label="Default budget (₹)" type="number" min={50} value={f.default_budget} onChange={set("default_budget")} />
+          <Field label="Default budget per order (₹50 – ₹1,00,000)" type="number" min={50} max={100000} value={f.default_budget} onChange={set("default_budget")} />
         </div>
         <fieldset><legend className="mb-1 text-sm font-medium text-ink-soft">Allergies</legend>
           <div className="flex flex-wrap gap-2">{ALLERGENS.map(([v, l]) => (

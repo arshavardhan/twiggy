@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     eval_token_ttl_hours: int = 24
     eval_token_enabled: bool = True          # brief F12: disable in production
     eval_token_rate_per_minute: int = 120
+    login_rate_per_minute: int = 10           # per account (password guessing)
+    login_ip_rate_per_minute: int = 30        # per IP, across accounts
+    signup_rate_per_minute: int = 10          # per IP
 
     # clock: fixed start instant (ISO, Asia/Kolkata if no offset) that then advances in real time.
     clock_start: str | None = None

@@ -85,7 +85,7 @@ point at removed dishes are cleared). Test fixtures are never loaded into produc
 | `DATABASE_URL` | (set by the Neon integration) | pooled URL; `sslmode` and pooler options are handled by the app |
 | `GEMINI_API_KEY` | your **new** key | omit to run Genie in heuristic mode |
 | `TWIGGY_GEMINI_MODEL` | `gemini-3.5-flash-lite` | the model your key verified with `check_llm` |
-| `TWIGGY_EVAL_TOKEN_ENABLED` | `true` or `false` | `true` only if graders need `POST /api/eval/token`; it creates users without sign-up |
+| `TWIGGY_EVAL_TOKEN_ENABLED` | `true` | required: the brief's automated tests call `POST /api/eval/token` (rate-limited per IP) |
 | `TWIGGY_FRONTEND_URL` | `https://<your-app>.vercel.app` | used in MCP strict-approval links |
 
 Not needed on Vercel: `TWIGGY_CORS_ORIGINS` (same origin), `TWIGGY_MCP_INTERNAL_URL`, `TWIGGY_CLOCK_START`
@@ -133,8 +133,8 @@ vercel --prod
   longer functions (`maxDuration` up to 800 s).
 - **Preview deployments** get their own Neon branch if you enable it; run step 4 against that branch or previews will
   have an empty catalogue.
-- **Rate limiting** of `/api/eval/token` is in-memory per function instance; for real protection set
-  `TWIGGY_EVAL_TOKEN_ENABLED=false` or add Vercel Firewall rules.
+- **Rate limiting** (eval token, login, sign-up) is in-memory per function instance. Keep the eval token enabled
+  while the submission is graded; add a Vercel Firewall rate-limit rule if you need a global limit.
 - **Cold starts:** the first request after idle loads Python and LangChain (a few seconds). Later requests are fast.
 - **Gemini overload:** if the model returns 503/504 twice in a row, Genie uses its rule-based parser for 60 s
   instead of waiting; answers keep coming, just without the LLM.

@@ -10,6 +10,7 @@ python -m venv .venv
 .\.venv\Scripts\alembic upgrade head
 # --reset replaces a catalogue loaded from an older dataset (it clears old carts/orders only in that case)
 .\.venv\Scripts\python -m app.ingest --reset
+.\.venv\Scripts\python -m app.seed_demo
 Pop-Location
 
 Push-Location frontend

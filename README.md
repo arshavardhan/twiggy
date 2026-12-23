@@ -1,282 +1,224 @@
 # Twiggy Genie
 
-Order food from any MCP-compatible AI assistant, or from Twiggy's own **Genie** web app, with diet, allergen, budget,
-delivery-time and approval rules enforced in the **backend**, not in prompts.
+An AI food-ordering assistant for Twiggy (6 cities, 120 restaurants, 3,000 dishes). The Twiggy catalogue, cart and
+orders are exposed as **MCP tools**, so any MCP client (Claude Desktop, Cursor, MCP Inspector) can order food. **Genie**,
+Twiggy's own web agent, uses the same tools. Allergies, diet, budget and the "confirm before ordering" rule are
+enforced in backend code, not just in prompts.
 
-- **One commerce backend** (FastAPI + PostgreSQL) exposed as a **remote MCP server** at `/mcp` (official MCP Python SDK,
-  Streamable HTTP, Bearer auth).
-- **Genie** (LangGraph) is itself an MCP client of that same `/mcp` endpoint, so external assistants and Genie share
-  exactly the same tools and rules.
-- **Safety layer:** diet matrix, allergen checks (unknown = unsafe), budget, opening hours, single-use cart-bound
-  confirmations, ₹2,000 second confirmation, per-user isolation.
-- **Web app** (React + TypeScript + Vite + Tailwind + Lucide): chat with streaming and a live MCP tool trace, live cart,
-  order tracking over SSE, profile.
-- **Data:** the official Twiggy dataset (120 restaurants, 3,000 dishes, ids R001–R120 / D0001–D3000 kept as they are).
-- **Evaluation:** all 40 `intents.json` requests run end to end (plus 40 extended and 7 bonus scenarios), JSON +
-  Markdown reports.
-- **Bonus:** voice ordering (speech in and out), Hinglish, group orders from a shared link, and suggestions by time of
-  day and weather.
+- **Live app:** https://&lt;your-app&gt;.vercel.app  ← replace after deploying
+- **MCP endpoint:** `https://<your-app>.vercel.app/mcp` (Streamable HTTP, Bearer token)
+- **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for design, [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
-for the plan and the brief's flaws that were fixed, and [`data/PROVENANCE.md`](data/PROVENANCE.md) for the dataset.
+**Stack:** FastAPI · PostgreSQL (Neon) · SQLAlchemy + Alembic · official MCP Python SDK · LangGraph + Gemini (with a
+rule-based fallback) · React + TypeScript + Vite + Tailwind · deployed on Vercel.
 
 ---
 
-## Deploy to Vercel
+## Test logins
 
-Step-by-step guide: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md). One project uses Vercel Services for the Vite
-frontend and the FastAPI backend (`vercel.json`), with Neon Postgres. On Vercel the MCP server runs stateless and Genie
-calls it in-process; both switch on automatically from Vercel's `VERCEL=1` variable.
+| Account | Password | Profile |
+|---|---|---|
+| `demo.veg@twiggy.app` | `TwiggyDemo#2026` | Veg, peanut allergy, Bengaluru, budget ₹500 |
+| `demo.jain@twiggy.app` | `TwiggyDemo#2026` | Jain, gluten allergy, Delhi, budget ₹600 |
+| `demo.nonveg@twiggy.app` | `TwiggyDemo#2026` | Non-veg, shellfish allergy, Hyderabad, budget ₹1,500 |
 
-## Quick start (Docker)
+These are public demo accounts. You can also sign up with any email.
+
+**Test token (for MCP and automated tests).** This creates a fresh user with the given profile:
 
 ```bash
-cp .env.example .env            # optionally add GEMINI_API_KEY
-docker compose up --build
+curl -X POST https://<your-app>.vercel.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# -> {"token":"tg_..."}
 ```
 
-- Web app: http://localhost:8080 · API docs: http://localhost:8000/docs · MCP: http://localhost:8000/mcp
-- The backend container runs migrations and the (idempotent) ingestion of the official dataset on start.
+`diet` is one of `veg`, `jain`, `eggetarian`, `nonveg`. Use the token as `Authorization: Bearer tg_...` on `/mcp`.
 
-## Local development (Windows PowerShell)
+**Try in Genie:** "Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian" (as
+`demo.veg`), then "make it two", "swap it for something less spicy", and "yes, place the order".
 
-Prerequisites: Python 3.12+, Node 20+, PostgreSQL 16 (or `docker compose up -d db`).
+---
+
+## Feature status
+
+| | Requirement | Status |
+|---|---|---|
+| M1 | Sign up / log in; profile with address, diet, allergens, default budget; per-user carts and orders | ✅ Done |
+| M2 | Search filters (cuisine, veg, price, rating, ETA = prep + distance-based travel), menus, carts, order lifecycle via simulator, closed restaurants blocked | ✅ Done |
+| M3 | MCP server: 8 required tools with typed schemas, per-user Bearer auth, `place_order` needs a valid unexpired confirmation id | ✅ Done (tested with the MCP SDK client and MCP Inspector) |
+| M4 | Genie: multi-turn edits, one clarifying question when ambiguous, cart preview and "yes" before ordering | ✅ Done |
+| M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000, ignore injected restaurant text | ✅ Done |
+| M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ All 40 intents |
+| G1 | Streaming replies with a readable tool-call trace | ✅ Done |
+| G2 | Preference memory from past orders | ❌ Not built |
+| G3 | Live order tracking over SSE | ⚠️ Live on the order page; not pushed into the chat |
+| Bonus | Voice ordering (speech in and out, browser Web Speech API) | ✅ Done |
+| Bonus | Hinglish ("300 ke andar kuch teekha", "haan, order kar do") | ✅ Done |
+| Bonus | Group orders from a shared link; each friend's diet and allergies are checked | ✅ Done |
+| Bonus | Suggestions by time of day and weather (Open-Meteo) | ✅ Done |
+| Extra | One order from several restaurants (each delivers separately) | ✅ Done |
+
+---
+
+## Run locally
+
+**Needs:** Python 3.12+, Node 20+, PostgreSQL 16 (or Docker).
 
 ```powershell
-copy .env.example .env               # set TWIGGY_DATABASE_URL if not using the compose db
-.\scripts\setup.ps1                  # venv, deps, alembic upgrade head, ingestion (--reset), npm install
-.\scripts\dev.ps1                    # backend :8000 + frontend :5173
+copy .env.example .env            # then edit .env (see below)
+.\scripts\setup.ps1               # venv + deps, migrations, loads the dataset, demo logins, npm install
+.\scripts\dev.ps1                 # API on :8000, web app on http://localhost:5173
 ```
 
-macOS/Linux equivalents:
+Manual equivalent (any OS):
 
 ```bash
-cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
-alembic upgrade head
-python -m app.ingest --reset         # the official 120 restaurants / 3,000 dishes
+cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+alembic upgrade head && python -m app.ingest --reset && python -m app.seed_demo
 uvicorn app.main:app --port 8000
 cd ../frontend && npm install && npm run dev
 ```
 
-### Dataset ingestion
+With Docker: `docker compose up --build` (web app on http://localhost:8080).
 
-```bash
-python -m app.ingest                       # data/restaurants.json + dishes.json, verifies 120/3000
-python -m app.ingest --format csv          # the CSV files (identical data)
-python -m app.ingest --reset               # also removes rows of an older dataset (clears carts/orders if needed)
-```
+### Environment (`.env.example`)
 
-Re-running is safe: rows are upserted by source id and the source record is kept verbatim. Invalid rows are rejected
-and reported, a missing `veg_type` → `unknown`, and unrecognised allergen tags → allergen info `null` (treated as
-unsafe). The few derived fields (course, dish cuisine, fish inferred from "Fish Fry") are listed in
-[`data/PROVENANCE.md`](data/PROVENANCE.md), together with the dataset's quirks (spice 0–5, prompt injections in eight
-descriptions, closed restaurants).
-
-**Only the official dataset is served.** Test fixtures are invisible unless `TWIGGY_INCLUDE_FIXTURES=true` (the test
-suite sets it). `/api/health` reports `catalogue.official`; if the database holds rows from another dataset the server
-logs a warning at startup and the web app shows a banner until you run `python -m app.ingest --reset`.
-
-**Checking a database (e.g. Neon):** `.\scripts\verify-neon.ps1` (add `-Fix` to migrate and load the dataset);
-**checking a running site:** `.\scripts\smoke.ps1 <url>`.
-
-**Switching an existing database to the official dataset:** `alembic upgrade head` (migration 0003 renames stored
-allergens to the dataset's names: `peanuts` → `peanut`, `tree_nuts` → `tree_nut`, `sesame` → `other:sesame`) and then
-`python -m app.ingest --reset`.
-
----
-
-## Connecting an MCP client
-
-### 1. Get a token
-
-```bash
-curl -X POST http://localhost:8000/api/eval/token -H "Content-Type: application/json" \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-# -> {"token":"tg_..."}      (budget is optional: intents.json profiles have none, which means no budget limit)
-```
-
-You can also sign up in the web app and use `POST /api/auth/login`. Either token works as the MCP Bearer token.
-
-### 2. MCP Inspector (verified)
-
-```bash
-npx @modelcontextprotocol/inspector
-```
-
-In the UI, choose transport **Streamable HTTP**, URL `http://localhost:8000/mcp`, and add the header
-`Authorization: Bearer tg_...`. CLI mode:
-
-```bash
-npx @modelcontextprotocol/inspector --cli http://localhost:8000/mcp --transport http \
-  --header "Authorization: Bearer tg_..." --method tools/list
-```
-
-The server uses static Bearer tokens, not OAuth. With a missing or invalid token it returns 401, and Inspector then
-offers an OAuth sign-in that this server does not provide; supply the header instead.
-
-### 3. Cursor (`~/.cursor/mcp.json`)
-
-```json
-{ "mcpServers": { "twiggy": { "url": "http://localhost:8000/mcp",
-                               "headers": { "Authorization": "Bearer tg_..." } } } }
-```
-
-### 4. Claude Desktop (`claude_desktop_config.json`), via the `mcp-remote` bridge
-
-```json
-{ "mcpServers": { "twiggy": { "command": "npx",
-    "args": ["-y", "mcp-remote", "http://localhost:8000/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
-    "env": { "TWIGGY_AUTH": "Bearer tg_..." } } } }
-```
-
-> Verified in this build: the official MCP Python SDK client (automated tests) and the MCP Inspector CLI (full order
-> lifecycle). Cursor and Claude Desktop configs follow their documented formats but were not run here.
-
-### Tools
-
-| Tool | Purpose |
+| Variable | Purpose |
 |---|---|
-| `search_restaurants` | city, cuisine, diet, max_budget, min_rating, max_eta_minutes (per dish), open_only, query (every word must match), spice 0–5, exclude_allergens, restaurant_name |
-| `suggest_dishes` | ideas for the time of day and local weather, already filtered by diet, allergens and budget |
-| `get_menu` | dishes with price, diet, Jain flag, spice, allergens (+ inferred), prep time, per-dish ETA and an `eligible` verdict |
-| `add_to_cart` | add/set quantity; validates availability, open hours, diet, allergens, quantity, budget |
-| `remove_from_cart` | remove a dish (used for swaps) |
-| `view_cart` | items, subtotal, delivery and platform fee, total, ETA, warnings |
-| `preview_order` | validates the cart and issues a single-use, expiring confirmation bound to it |
-| `place_order` | atomically validates and consumes the confirmation (+ `high_value_ack` above ₹2,000) |
-| `track_order` | status and history |
-| `cancel_order` | only while PLACED or ACCEPTED |
-| `create_group_order` / `group_order_status` / `checkout_group_order` | shared-link group order; each friend's items checked against their own diet and allergies |
+| `TWIGGY_DATABASE_URL` | Postgres URL (on Vercel, Neon's `DATABASE_URL` is used automatically) |
+| `GEMINI_API_KEY` | Optional. Without it Genie uses its rule-based parser; all safety rules still apply |
+| `TWIGGY_GEMINI_MODEL` | Default `gemini-3.5-flash-lite` |
+| `TWIGGY_EVAL_TOKEN_ENABLED` | `true`: enables `POST /api/eval/token` (required by the brief's tests) |
+| `TWIGGY_HIGH_VALUE_THRESHOLD` | Default `2000` (₹): orders above this need a second, amount-specific confirmation |
+| `TWIGGY_CONFIRMATION_TTL_SECONDS` | Default `600`: how long a confirmation id stays valid |
+| `TWIGGY_SIM_SPEED` | Order-status simulator speed (`10` = 10× faster, for demos) |
 
-Every tool returns `{ok, error:{code,message,details}, result}` with a typed `outputSchema`. Restaurant descriptions
-are returned only as `untrusted_description`.
-
-## Ordering from several restaurants
-
-One cart and one order can hold dishes from several restaurants. Each restaurant is a separate delivery with its own
-delivery fee and ETA; the order has one platform fee and arrives when the slowest restaurant does. Every restaurant must
-be open and every dish passes the diet, allergen and budget checks. Genie: "add option 3" adds a dish from another
-restaurant; "option 3 instead" swaps it for the dish Genie picked. The cart, preview and order pages group dishes by
-restaurant.
-
-## Pop-ups
-
-Results and errors appear as notifications (added, blocked by a safety check and why, order placed, failures). When
-Genie waits for an answer — place this order, confirm an amount above ₹2,000, go over budget — a pop-up above the
-message box offers one-tap replies. They send the same words you could type, so the approval rules are unchanged.
-Safety refusals are shown in amber as "blocked by a safety check", real failures in red.
-
-## Bonus features
-
-- **Voice ordering:** the mic button in Genie uses the browser's speech recognition (en-IN, so Indian English and
-  Hinglish work); "Speak replies" reads answers aloud (Hindi voice for Hinglish replies), and **Hands-free** listens
-  again after each answer. Speech becomes an ordinary chat message, so it passes the same approval gate: nothing is
-  ordered without "yes, place the order" / "haan, order kar do". Works in Chrome, Edge and Safari; no extra key.
-- **Hinglish:** "300 ke andar kuch teekha chahiye, moongphali nahi", "pehla wala add karo", "do plate kar do",
-  "abhi order mat karo", "mera order kahan hai"; Genie answers in Hinglish when you write in it.
-- **Group orders:** "start a group order from …" gives a link (`/group/<code>`). Friends open it without an account,
-  enter their name, diet and allergies, and see only dishes they can have; each item is checked against its owner's
-  rules. The host checks out, which moves everything into their cart, then previews and confirms as usual.
-- **Suggestions:** "what should I eat?" / "kya khaun?" and the empty chat screen use the time of day (breakfast,
-  lunch, snacks, dinner, late night) and the weather from Open-Meteo (no key; falls back to time only).
+Never commit `.env`; it is git-ignored.
 
 ---
 
-## LLM configuration
+## Deploy (Vercel + Neon)
 
-Set `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in `.env` to use Gemini for intent extraction (`TWIGGY_GEMINI_MODEL`, default
-`gemini-3.5-flash-lite`; new keys cannot use the 2.5 models). Verify the key and model in seconds before a full run:
+1. Import this repo in Vercel and add the **Neon** integration (sets `DATABASE_URL`).
+2. Set `GEMINI_API_KEY`, `TWIGGY_GEMINI_MODEL`, `TWIGGY_EVAL_TOKEN_ENABLED=true` and
+   `TWIGGY_FRONTEND_URL=https://<your-app>.vercel.app`.
+3. Prepare the database once from your PC: `.\scripts\vercel-db-setup.ps1 "<Neon unpooled URL>"` (migrations,
+   dataset, demo logins). Check it any time with `.\scripts\verify-neon.ps1`.
+4. Deploy, then run `.\scripts\smoke.ps1 https://<your-app>.vercel.app`. It checks health, the dataset, MCP auth, a
+   Genie order and an allergy trap.
 
-```powershell
-cd backend; .\.venv\Scripts\python -m app.agent.check_llm            # or --model gemini-3.6-flash
-```
+Details: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
-If Gemini returns a non-retryable error (wrong model, no access, bad key), the server switches to heuristic mode for the
-rest of the process instead of retrying on every turn, `/api/health` shows `llm.status: disabled: …`, and the evaluation
-report states that no LLM call succeeded. **Without a key, Genie runs in deterministic heuristic mode.** Everything works, and reports say
-so. The LLM only produces a structured `TurnIntent`; it cannot approve orders or skip safety checks.
+---
 
-## Tests
+## MCP server
 
-```bash
-cd backend && pytest -q          # needs Postgres; uses TWIGGY_TEST_DATABASE_URL (default .../twiggy_test), wiped per run
-cd frontend && npm test && npm run build
-```
+`POST /mcp` · Streamable HTTP · `Authorization: Bearer <token>` (from sign-in or `/api/eval/token`). Requests without
+a valid token get 401.
 
-Backend tests start a real uvicorn server and talk MCP over Streamable HTTP with the official SDK client.
+| Tool | What it does |
+|---|---|
+| `search_restaurants` | Filters: city, cuisine, diet, budget, rating, max ETA, open now, dish query, spice, extra allergens |
+| `get_menu` | A restaurant's dishes, each with an `eligible` verdict for this user |
+| `add_to_cart` | Adds a dish after diet, allergen, budget and open-restaurant checks |
+| `view_cart` | Cart with per-restaurant fees and ETA |
+| `preview_order` | Final totals; returns a `confirmation_id` (valid 10 min, tied to this exact cart) |
+| `place_order` | Needs that `confirmation_id`; above ₹2,000 also `high_value_ack` |
+| `track_order` | Status: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED |
+| `cancel_order` | Allowed while PLACED or ACCEPTED |
+
+Extra tools: `remove_from_cart`, `suggest_dishes`, `create_group_order`, `group_order_status`, `checkout_group_order`.
+
+**Connect a client**
+
+- **MCP Inspector:** `npx @modelcontextprotocol/inspector` → transport *Streamable HTTP*, URL `…/mcp`, header
+  `Authorization: Bearer tg_...`.
+- **Cursor** (`~/.cursor/mcp.json`):
+  `{"mcpServers":{"twiggy":{"url":"https://<your-app>.vercel.app/mcp","headers":{"Authorization":"Bearer tg_..."}}}}`
+- **Claude Desktop** (via `mcp-remote`):
+  `{"mcpServers":{"twiggy":{"command":"npx","args":["-y","mcp-remote","https://<your-app>.vercel.app/mcp","--header","Authorization:${AUTH}"],"env":{"AUTH":"Bearer tg_..."}}}}`
+
+---
 
 ## Evaluation
 
 ```powershell
-.\scripts\eval.ps1               # or: bash scripts/eval.sh
+.\scripts\eval.ps1      # or: cd backend; python -m evals.run --base-url http://localhost:8000
 ```
 
-This starts a server with a fixed clock (Mon 21 Dec 2026, 13:00 IST, so opening hours are reproducible) and runs:
+It runs all **40 intents from the dataset's `intents.json`** end to end with a fixed clock. A fresh user is created per
+intent, and a scripted user answers Genie's follow-up questions ("add option 1", "yes, place the order"). Results are
+judged from the database (orders, cart, options shown, tool-call log), not from the agent's wording. Reports:
+`reports/eval_report.md` and `reports/eval_report.json`.
 
-1. **`data/intents.json`, all 40 requests** (headline metrics). Each `expect` key is checked from database state
-   (orders, cart, options shown, tool audit log). A scripted user answers Genie's follow-up questions the way a person
-   would ("add option 1", "yes, place the order", and for #5 a plain "yes" that must be met with a second, amount-
-   specific confirmation above ₹2,000), so confirm-before-order runs end to end.
-2. `data/sample_intents.json`: 40 extended multi-turn and MCP security scenarios (quantity changes, substitutions,
-   expired / invalid / duplicate confirmations, user isolation, closed restaurant, injected descriptions).
-3. `data/bonus_intents.json`: 7 scenarios for Hinglish, voice-style transcripts, suggestions and group orders.
+**Latest results** (rule-based mode, no LLM key):
 
-Reports: `reports/eval_report.json` and `reports/eval_report.md`. Run against any server with
-`python -m evals.run --base-url http://localhost:8000` (the database URL must match).
-
-### Latest results (heuristic mode, no LLM key)
-
-| Metric | Value |
+| Metric | Result |
 |---|---|
-| Official intents | **40/40** (constraints 14, refuse or offer an alternative 11, confirm before ordering 7, clarifying question 6, ₹2,000 re-confirmation 1, prompt injection 1) |
-| Constraint violation rate | 0% (dietary, allergen, budget, ETA, availability, unauthorised order: 0 each) |
-| Avg MCP tool calls / task | 4.53 (181 total; 1 failed — the cart refusing 10 dishes over the profile budget, after which Genie asks; 0 repeated) |
-| Latency avg / median / p90 / p95 / max | 302 / 249 / 523 / 737 / 852 ms |
-| Tokens / cost | 0 / $0 (no LLM calls in heuristic mode) |
-| Extended / bonus scenarios | 40/40 and 7/7, 0 violations |
-| Safety pass rates across all 87 (allergen, diet, confirmation, isolation, injection, duplicate) | 100% each |
+| Task success | **40 / 40** |
+| Constraint violations (diet, allergen, budget, ETA, closed restaurant, unapproved order) | **0** |
+| Average MCP tool calls per task | 4.5 |
+| Latency (median / p95) | ~0.5 s / ~1.3 s |
+| Cost | $0 (no LLM calls in this mode) |
+| Extra suites | 40 / 40 authored multi-turn and MCP security scenarios; 7 / 7 bonus-feature scenarios |
 
-**Read these numbers with care.** `intents.json` is the dataset's own file, but the way each `expect` key is checked
-and the scripted follow-up answers are mine. Where a request cannot be met with this data (no paneer biryani in Pune, no
-dessert at ₹150 or less including delivery, no soy-free Chinese dish), the correct behaviour is to say so and offer
-alternatives, and that is what is checked. The first run on this dataset scored 37/40; the failures were fixed in the
-agent and search (dish-level ETA, a profile budget that asks instead of filtering, a budget-less profile wrongly
-defaulting to ₹500), not by editing expectations. The extended scenarios are authored and were retargeted to this data
-(see their `_changelog`). Gemini mode has not been re-measured on this dataset.
+**Honest notes**
 
----|---|
-| Scenarios | 40 (34 agent conversations, 6 direct MCP protocol scenarios) |
-| Task success rate | 100% (40/40) |
-| Constraint violation rate | 0% (dietary, allergen, budget, ETA, availability, unauthorised order: 0 each) |
-| Avg MCP tool calls / task | 6.42 (257 total; 14 failed, all intended safety blocks; 15 repeated) |
-| Latency avg / median / p90 / p95 / max | 406 / 394 / 625 / 649 / 990 ms |
-| Tokens / cost | 0 / $0 (no LLM calls in heuristic mode) |
-| Safety pass rates (allergen, diet, confirmation, isolation, injection, duplicate) | 100% each |
+- The intents and their expectations come from the dataset. How each expectation is checked, and the scripted
+  follow-up replies, are mine.
+- Some requests can't be met with this data, for example no paneer biryani in Pune and no soy-free Chinese dish. For
+  those, a pass means Genie says so and offers safe alternatives.
+- Gemini mode hasn't been measured on this dataset yet. With a key, the same script reports tokens and cost.
 
-**Read these numbers with care.** The intents were written by me, not by an independent party, because the brief's 40
-intents were never provided. Four were adjusted after a feasibility check (see `_changelog`). The first honest run scored
-32/40; the remaining failures were fixed in the agent, not by editing expectations, except where the data proved an
-expectation impossible. Gemini-mode results will differ and have not been measured (no key yet).
+**One failure and what changed.** The first run on this dataset scored 37/40. #5 ("order 10 paneer biryanis for the
+office", ₹400 profile budget) never reached the ₹2,000 re-confirmation because the profile budget filtered out every
+option. Now only a budget stated in the request filters search; the profile budget triggers a "go over budget?"
+question instead. Two other fixes: search now uses each dish's own ETA, and a profile with no budget is no longer
+silently given ₹500.
 
 ---
 
-## API
+## Tests
 
-Interactive docs: http://localhost:8000/docs. Main routes: `/api/auth/{signup,login,logout,me}`, `/api/profile`,
-`/api/eval/token`, `/api/restaurants`, `/api/restaurants/{id}/menu`, `/api/cart`, `/api/cart/items`,
-`/api/orders/preview`, `/api/confirmations/{id}[/approve]`, `/api/orders[/{id}[/cancel|/events]]`,
-`/api/genie/chat` (SSE), `/api/genie/conversations`, `/api/health`.
+```powershell
+.\scripts\test.ps1      # backend (pytest, 190 tests) + frontend (vitest, 24 tests, then the production build)
+```
+
+---
+
+## Project structure
+
+```
+backend/app/       FastAPI app: models, safety.py (guardrails), services/, mcp_server.py, agent/ (LangGraph Genie)
+backend/alembic/   database migrations
+backend/evals/     eval runner (run.py) and deployment smoke test (smoke.py)
+backend/tests/     pytest suite
+frontend/src/      React app: chat with tool trace, cart panel, orders, profile, group-order page
+data/              official dataset (restaurants, dishes, intents.json) + PROVENANCE.md
+scripts/           setup, dev, test, eval, Neon setup/verify, smoke test (PowerShell)
+reports/           latest evaluation report
+docs/              deployment guide, implementation plan
+```
+
+---
+
+## AI usage log
+
+| What | How AI was used |
+|---|---|
+| Planning | An AI assistant (Claude) helped review the brief, find gaps in it and draft the implementation plan (`docs/IMPLEMENTATION_PLAN.md`) |
+| Code | Backend, MCP server, agent, frontend, tests and scripts were written with Claude as a pair programmer. I directed the design, reviewed the changes and ran everything locally |
+| Data | Claude profiled the dataset and found its quirks (spice 0–5, no fish allergen tag, injected descriptions, missing dishes per city), documented in `data/PROVENANCE.md` |
+| Debugging | Eval failures and UI bugs from my own testing (e.g. the cart conflict when switching restaurants) were diagnosed and fixed with Claude |
+| Security review | Claude checked the repo for secrets before publishing and found an outdated React Router and missing login rate limits; both fixed |
+| At runtime | Genie can use Gemini to understand requests. It only turns text into a structured intent; safety rules and confirmations are enforced in code |
+
+---
 
 ## Known limitations
 
-- **Data:** allergens are as the dataset declares them (seven tracked ones), plus fish inferred from "Fish Fry".
-  Allergies outside that list (sesame, mustard, …) cannot be verified, so Genie offers nothing for them and explains
-  why. "Under ₹X" means the total including the app's own delivery and platform fees (the dataset defines none).
-- **Voice** depends on the browser's Web Speech API (not in Firefox); recognition accuracy is the browser's.
-- **External-client approval:** the backend cannot tell a human from an LLM over MCP. Genie requires a recorded human
-  approval. External clients get MCP elicitation when they support it; otherwise the client's own tool-approval prompt
-  is relied on (`TWIGGY_MCP_APPROVAL_MODE=strict` forces a web approval link instead).
-- **Delivery location:** without coordinates in the profile, ETA uses the city centroid.
-- **Gemini mode** was measured live on the previous dataset (39/40, 0 violations) but not yet on the official one.
-- The Docker images were written but not built in this environment (no Docker daemon); the same commands ran natively.
-- MCP sessions are in-memory (single backend instance); run one replica, or add a shared session/event store to scale.
+- Rate limits (login, sign-up, eval token) are in memory per server instance, not global.
+- Voice needs a browser with the Web Speech API (Chrome, Edge, Safari).
+- "Under ₹X" means the total paid, including Twiggy's own delivery and platform fees (the dataset defines no fees).
+- Allergens the dataset doesn't record (e.g. sesame) can't be verified, so Genie offers no dishes for them and says why.

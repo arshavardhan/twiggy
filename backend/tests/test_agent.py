@@ -498,3 +498,23 @@ def test_make_it_two_with_empty_cart_asks(http):
     d = Chat(http, make_token(http, city="Pune")).say("make it two")
     assert d["awaiting"] == "clarify" and "2 of what" in d["reply"]
     assert not set(d["tools"]) & {"add_to_cart", "preview_order"}
+
+
+async def test_llm_dropped_spice_is_restored_from_rules(server, http):
+    """Seen live: Gemini parsed '300 ke andar kuch teekha chahiye' without spice and showed mild dishes."""
+    from app.agent.graph import run_turn
+    from app.agent.llm import Usage
+    from app.agent.mcp_client import GenieMCP
+    from app.services import auth as auth_svc
+    tok = make_token(http, diet="veg", budget=500)
+    async with session_scope() as s:
+        uid = (await auth_svc.resolve_token(s, tok)).id
+    intents = [nlu.TurnIntent(action="search", order_now=True, exclude_allergens=["peanut"])]   # no spice, no budget
+    rt = {"llm": FakeLLM(intents), "usage": Usage(), "model": "gemini-2.5-flash", "user_id": uid,
+          "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad", "default_budget": 500}}
+    async with GenieMCP(tok, "llm-spice", url=f"{server}/mcp/") as m:
+        rt["mcp"] = m
+        st = await run_turn({}, "300 ke andar kuch teekha chahiye, moongphali nahi", rt)
+    assert st["intent"]["spice"] == "spicy" and st["intent"]["budget"] == 300
+    cart = http.get("/api/cart", headers=auth(tok)).json()
+    assert cart["items"] and all((i.get("spice_level") or 0) >= 3 for i in cart["items"])

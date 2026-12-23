@@ -95,8 +95,35 @@ async def _domain_error(_: Request, e: DomainError):
 @api.exception_handler(RequestValidationError)
 async def _validation_error(_: Request, e: RequestValidationError):
     errs = [{"loc": list(x.get("loc", [])), "msg": x.get("msg")} for x in e.errors()]
-    return JSONResponse({"error": {"code": "VALIDATION_ERROR", "message": "Invalid request.",
+    return JSONResponse({"error": {"code": "VALIDATION_ERROR", "message": _validation_message(errs),
                                    "details": {"errors": errs}}}, status_code=422)
+
+
+def _validation_message(errs: list[dict]) -> str:
+    """'Default budget: must be at most 100000.' instead of a bare 'Invalid request.'"""
+    if not errs:
+        return "Invalid request."
+    first = errs[0]
+    field = next((str(p) for p in reversed(first["loc"]) if isinstance(p, str) and p != "body"), "")
+    msg = (first.get("msg") or "is invalid").removeprefix("Value error, ")
+    msg = msg.replace("Input should be less than or equal to", "must be at most") \
+             .replace("Input should be greater than or equal to", "must be at least")
+    label = field.replace("_", " ").capitalize()
+    return f"{label}: {msg}." if label else f"{msg}."
+
+
+@api.exception_handler(Exception)
+async def _unexpected_error(request: Request, e: Exception):
+    """Always answer in JSON so the web app can show a message, and log the traceback (Vercel logs)."""
+    log.exception("unhandled error on %s %s", request.method, request.url.path)
+    from sqlalchemy.exc import DBAPIError, ProgrammingError
+    if isinstance(e, ProgrammingError) and "does not exist" in str(e):
+        code, msg = "DATABASE_NOT_READY", "The database isn't set up yet (missing tables). Run the database setup script."
+    elif isinstance(e, (DBAPIError, OSError, ConnectionError)):
+        code, msg = "DATABASE_UNAVAILABLE", "Can't reach the database right now. Please try again in a moment."
+    else:
+        code, msg = "INTERNAL_ERROR", "Something went wrong on our side. Please try again."
+    return JSONResponse({"error": {"code": code, "message": msg}}, status_code=500)
 
 
 class _AtRoot:

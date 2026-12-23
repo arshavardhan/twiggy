@@ -33,7 +33,8 @@ def profile_view(p) -> dict:
 
 # ------------------------------------------------------------------ auth
 @router.post("/auth/signup", status_code=201)
-async def signup(body: SignupIn, s: AsyncSession = Depends(get_session, scope="function")):
+async def signup(body: SignupIn, request: Request, s: AsyncSession = Depends(get_session, scope="function")):
+    _limit(request, "signup", get_settings().signup_rate_per_minute, "Too many sign-ups from here, try again in a minute.")
     user, token = await auth_svc.signup(s, body.email, body.password,
                                         body.model_dump(exclude={"email", "password"}))
     p = await auth_svc.get_profile(s, user.id)
@@ -41,7 +42,11 @@ async def signup(body: SignupIn, s: AsyncSession = Depends(get_session, scope="f
 
 
 @router.post("/auth/login")
-async def login(body: LoginIn, s: AsyncSession = Depends(get_session, scope="function")):
+async def login(body: LoginIn, request: Request, s: AsyncSession = Depends(get_session, scope="function")):
+    st = get_settings()
+    _limit(request, "login", st.login_ip_rate_per_minute, "Too many sign-in attempts, try again in a minute.")
+    _limit(request, "login-email", st.login_rate_per_minute,
+           "Too many sign-in attempts for this account, try again in a minute.", key=body.email.strip().lower())
     user, token = await auth_svc.login(s, body.email, body.password)
     p = await auth_svc.get_profile(s, user.id)
     return {"token": token, "user": {"id": str(user.id), "email": user.email}, "profile": profile_view(p)}
@@ -78,13 +83,7 @@ async def eval_token(body: EvalTokenIn, request: Request, s: AsyncSession = Depe
     st = get_settings()
     if not st.eval_token_enabled:
         raise DomainError("EVAL_DISABLED", "Evaluation tokens are disabled on this deployment.", status=404)
-    ip = request.client.host if request.client else "?"
-    q, now = _rate[ip], time.monotonic()
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= st.eval_token_rate_per_minute:
-        raise DomainError("RATE_LIMITED", "Too many evaluation token requests.", status=429)
-    q.append(now)
+    _limit(request, "eval-token", st.eval_token_rate_per_minute, "Too many evaluation token requests.")
     token = await auth_svc.create_eval_user(s, body.diet, body.allergens, body.city, body.budget)
     return {"token": token}
 
@@ -227,13 +226,24 @@ async def _optional_viewer(s: AsyncSession, authorization: str | None):
         return None, None
 
 
-def _limit(request: Request, bucket: str, per_minute: int) -> None:
-    ip = request.client.host if request.client else "?"
-    q, now = _rate[f"{bucket}:{ip}"], time.monotonic()
+def _client_ip(request: Request) -> str:
+    """The visitor's IP. On Vercel the app sits behind Vercel's proxy, which sets x-real-ip / x-forwarded-for
+    itself (clients can't spoof them there); elsewhere the socket address is used."""
+    if get_settings().on_vercel:
+        fwd = request.headers.get("x-real-ip") or (request.headers.get("x-forwarded-for") or "").split(",")[0]
+        if fwd.strip():
+            return fwd.strip()
+    return request.client.host if request.client else "?"
+
+
+def _limit(request: Request, bucket: str, per_minute: int, message: str = "Too many requests, slow down a little.",
+           key: str | None = None) -> None:
+    """Sliding one-minute window, in memory (per server instance; a baseline, not a distributed limiter)."""
+    q, now = _rate[f"{bucket}:{key or _client_ip(request)}"], time.monotonic()
     while q and now - q[0] > 60:
         q.popleft()
     if len(q) >= per_minute:
-        raise DomainError("RATE_LIMITED", "Too many requests, slow down a little.", status=429)
+        raise DomainError("RATE_LIMITED", message, status=429)
     q.append(now)
 
 

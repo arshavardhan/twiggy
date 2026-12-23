@@ -162,5 +162,6 @@ export type GenieEvent =
   | { type: "token"; text: string }
   | { type: "cart"; data: Cart }
   | { type: "done"; conversation_id: string; awaiting: string | null; reply: string; lang?: "en" | "hinglish";
-      pending_confirmation: { id: string; total: number; requires_hv: boolean } | null }
+      pending_confirmation: { id: string; total: number; requires_hv: boolean } | null;
+      cards?: { type: string; data: unknown }[]; cart?: Cart | null }
   | { type: "error"; message: string };

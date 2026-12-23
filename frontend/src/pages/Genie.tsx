@@ -79,6 +79,7 @@ export default function Genie() {
     setInput(""); setBusy(true);
     setMessages((ms) => [...ms, { id: nid(), role: "user", content: t, trace: [], cards: [] },
       { id: nid(), role: "assistant", content: "", trace: [], cards: [], streaming: true }]);
+    try {
     for await (const ev of chatStream(t, conversationId)) {
       if (ev.type === "conversation") setConversationId(ev.conversation_id);
       else if (ev.type === "tool_start") {
@@ -111,16 +112,23 @@ export default function Genie() {
       else if (ev.type === "done") {
         setAwaiting(ev.awaiting); setConversationId(ev.conversation_id);
         voice.speak(ev.reply, ev.lang ?? "en");
-        patchLast((m) => ({ ...m, content: ev.reply, streaming: false }));
+        // reconcile: if a card or cart event was lost on the way, the final event carries them again
+        const finalCards = (ev.cards ?? []) as ChatMessage["cards"];
+        patchLast((m) => ({ ...m, content: ev.reply, streaming: false, cards: m.cards.length ? m.cards : finalCards }));
+        if (ev.cart) applyCart(ev.cart, ++cartSeq.current);
         api.conversations().then((r) => setHistory(r.conversations)).catch(() => {});
       } else if (ev.type === "error") {
         patchLast((m) => ({ ...m, streaming: false, error: ev.message }));
         toast("error", "Genie hit a problem", ev.message);
       }
     }
-    patchLast((m) => ({ ...m, streaming: false }));
-    setBusy(false);
-    refreshCart();   // final reconciliation after the turn
+    } catch {
+      patchLast((m) => ({ ...m, error: m.error ?? "Something went wrong. Please try again." }));
+    } finally {
+      patchLast((m) => ({ ...m, streaming: false }));
+      setBusy(false);    // never leave the chat locked
+      refreshCart();     // final reconciliation after the turn
+    }
   }
 
   async function loadConversation(id: string) {

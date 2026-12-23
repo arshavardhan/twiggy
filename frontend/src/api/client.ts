@@ -16,6 +16,13 @@ export class ApiError extends Error {
   }
 }
 
+export function fallbackMessage(status: number): string {
+  if (status === 401) return "Email or password is incorrect.";
+  if (status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (status >= 500) return `The server hit an error (${status}). Please try again in a moment.`;
+  return `Request failed (${status}).`;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json", ...(init.headers as Record<string, string>) };
   const tok = getToken();
@@ -29,7 +36,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = body?.error ?? {};
-    throw new ApiError(res.status, e.code ?? "HTTP_" + res.status, e.message ?? res.statusText, e.details);
+    throw new ApiError(res.status, e.code ?? "HTTP_" + res.status, e.message || res.statusText || fallbackMessage(res.status), e.details);
   }
   return body as T;
 }
@@ -77,27 +84,56 @@ export async function* readSSE(res: Response): AsyncGenerator<{ event: string; d
   const reader = res.body!.getReader();
   const dec = new TextDecoder();
   let buf = "";
+  const parseFrame = (raw: string) => {
+    let event = "message";
+    const data: string[] = [];
+    for (const line of raw.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+    }
+    return data.length ? { event, data: data.join("\n") } : null;
+  };
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
-    buf += dec.decode(value, { stream: true });
+    buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n/g, "\n");
     let idx: number;
     while ((idx = buf.indexOf("\n\n")) >= 0) {
       const raw = buf.slice(0, idx);
       buf = buf.slice(idx + 2);
-      let event = "message";
-      const data: string[] = [];
-      for (const line of raw.split("\n")) {
-        if (line.startsWith("event:")) event = line.slice(6).trim();
-        else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
-      }
-      if (data.length) yield { event, data: data.join("\n") };
+      const parsed = parseFrame(raw);
+      if (parsed) yield parsed;
     }
+  }
+  const tail = buf.trim();
+  if (tail) {
+    const parsed = parseFrame(tail);
+    if (parsed) yield parsed;
   }
 }
 
-export async function* chatStream(message: string, conversationId: string | null, signal?: AbortSignal): AsyncGenerator<GenieEvent> {
+/** One Genie turn. The turn ends at the server's "done"/"error" event, not when the connection closes:
+ * some hosts (Vercel) keep the stream open after the last event, which used to leave the chat locked.
+ * A watchdog also ends the turn if the server goes silent. */
+export async function* chatStream(message: string, conversationId: string | null, signal?: AbortSignal,
+                                  idleMs = 90_000): AsyncGenerator<GenieEvent> {
   const tok = getToken();
+  const ctrl = new AbortController();
+  signal?.addEventListener("abort", () => ctrl.abort());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, idleMs); };
+  arm();
+  try {
+    yield* runChat(message, conversationId, tok, ctrl.signal, arm, () => timedOut);
+  } finally {
+    clearTimeout(timer);
+    ctrl.abort();          // close the connection even if the server left it open
+  }
+}
+
+async function* runChat(message: string, conversationId: string | null, tok: string | null, signal: AbortSignal,
+                        arm: () => void, timedOut: () => boolean): AsyncGenerator<GenieEvent> {
   let res: Response;
   try {
     res = await fetch(BASE + "/api/genie/chat", {
@@ -106,16 +142,25 @@ export async function* chatStream(message: string, conversationId: string | null
       body: JSON.stringify({ message, conversation_id: conversationId, stream: true }),
     });
   } catch {
-    yield { type: "error", message: "Can't reach the server." };
+    yield { type: "error", message: timedOut() ? "Genie took too long to answer. Please try again." : "Can't reach the server." };
     return;
   }
   if (!res.ok || !res.body) {
     const b = await res.json().catch(() => ({}));
-    yield { type: "error", message: b?.error?.message ?? `Request failed (${res.status})` };
+    yield { type: "error", message: b?.error?.message || fallbackMessage(res.status) };
     return;
   }
-  for await (const ev of readSSE(res)) {
-    try { yield JSON.parse(ev.data) as GenieEvent; } catch { /* ignore malformed */ }
+  try {
+    for await (const ev of readSSE(res)) {
+      arm();
+      let parsed: GenieEvent;
+      try { parsed = JSON.parse(ev.data) as GenieEvent; } catch { continue; /* ignore malformed */ }
+      yield parsed;
+      if (parsed.type === "done" || parsed.type === "error") return;   // the turn is over
+    }
+  } catch {
+    if (timedOut()) yield { type: "error", message: "Genie took too long to answer. Please try again." };
+    else if (!signal.aborted) yield { type: "error", message: "The connection dropped. Please try again." };
   }
 }
 

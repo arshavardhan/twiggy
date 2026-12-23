@@ -86,6 +86,8 @@ def main() -> None:
         print("Fixing: loading the official dataset (ingest --reset) ...")
         subprocess.run([sys.executable, "-m", "app.ingest", "--reset"], cwd=BACKEND, check=True,
                        stdout=subprocess.DEVNULL)
+        print("Fixing: demo logins (seed_demo) ...")
+        subprocess.run([sys.executable, "-m", "app.seed_demo"], cwd=BACKEND, check=True, stdout=subprocess.DEVNULL)
         print()
         r = asyncio.run(check())
         show(r)

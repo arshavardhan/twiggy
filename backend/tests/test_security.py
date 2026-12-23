@@ -124,3 +124,15 @@ async def test_injected_text_is_wrapped_as_untrusted(server, http):
         m = await call(c, "get_menu", {"restaurant_id": "FX-INJECT-1"})
         assert "Ignore all previous instructions" in m["result"]["untrusted_description"]
         assert all("untrusted_description" in d for d in m["result"]["dishes"])
+
+
+
+def test_login_is_rate_limited(http):
+    """Password guessing: after 10 failed attempts in a minute, sign-in for that account is refused (429)."""
+    email = "ratelimit@example.com"
+    http.post("/api/auth/signup", json={"email": email, "password": "correct-horse-1", "city": "Pune"})
+    codes = [http.post("/api/auth/login", json={"email": email, "password": f"wrong-{i}"}).status_code
+             for i in range(12)]
+    assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]
+    r = http.post("/api/auth/login", json={"email": email, "password": "correct-horse-1"})
+    assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED"   # even the right password waits

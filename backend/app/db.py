@@ -37,14 +37,36 @@ def normalize_url(url: str) -> tuple[str, dict]:
     return urlunsplit((scheme, parts.netloc, parts.path, urlencode(q), parts.fragment)), connect_args
 
 
+def _loop_id() -> int | None:
+    import asyncio
+    try:
+        return id(asyncio.get_running_loop())
+    except RuntimeError:
+        return None
+
+
+_engine_loop: int | None = None
+
+
 def engine() -> AsyncEngine:
-    global _engine, _sessionmaker
+    """The shared engine. asyncpg connections belong to the event loop that opened them, and some
+    serverless runtimes (Vercel) run requests on different loops, so there the engine is rebuilt when
+    the loop changes and connections are never pooled (NullPool) - Neon's pooler does the pooling."""
+    global _engine, _sessionmaker, _engine_loop
+    st = get_settings()
+    loop = _loop_id()
+    if _engine is not None and st.on_vercel and loop is not None and _engine_loop not in (None, loop):
+        _engine = None                      # the old loop is gone; its connections can't be reused
     if _engine is None:
-        st = get_settings()
         url, connect_args = normalize_url(st.database_url)
-        sizes = {"pool_size": 3, "max_overflow": 5} if st.on_vercel else {"pool_size": 10, "max_overflow": 20}
-        _engine = create_async_engine(url, pool_pre_ping=True, connect_args=connect_args, **sizes)
+        if st.on_vercel:
+            from sqlalchemy.pool import NullPool
+            _engine = create_async_engine(url, poolclass=NullPool, connect_args=connect_args)
+        else:
+            _engine = create_async_engine(url, pool_pre_ping=True, connect_args=connect_args,
+                                          pool_size=10, max_overflow=20)
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
+        _engine_loop = loop
     return _engine
 
 

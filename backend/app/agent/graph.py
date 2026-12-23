@@ -9,6 +9,7 @@ and is recorded in the backend before place_order is called.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 import uuid
 from typing import Any, TypedDict
@@ -255,6 +256,12 @@ async def understand(state: GenieState, config: RunnableConfig) -> GenieState:
             # deterministic safety net: the LLM can add restrictions but never drop ones the rules found
             intent.exclude_allergens = sorted(set(intent.exclude_allergens) | set(heur.exclude_allergens))
             intent.diet = _stricter(intent.diet, heur.diet)
+            # the LLM sometimes drops a slot the rules caught (e.g. Hinglish "teekha" -> spice, "300 ke andar"
+            # -> budget); fill only empty slots so the LLM's own reading still wins when it has one
+            if intent.action in ("search", heur.action):
+                for slot in ("spice", "budget", "max_eta_minutes", "cuisine", "quantity"):
+                    if getattr(intent, slot) in (None, "") and getattr(heur, slot) not in (None, ""):
+                        setattr(intent, slot, getattr(heur, slot))
             if heur.action in ("track", "cancel_order", "decline", "accept_over_budget", "group_start",
                                "group_status", "group_checkout") and \
                     intent.action in ("smalltalk", "search"):
@@ -413,45 +420,47 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
     rests = res["restaurants"]
     dishes = []
     q = (partial if query_missing and partial else None) if query_missing else c.get("query")
-    found_rests = 0
-    for r in rests[:10]:   # stop once 3 restaurants have a dish that fits (incl. delivery)
-        if found_rests >= 3:
+    menu_args = {"eligible_only": True, "max_price": budget, "min_spice": lo, "max_spice": hi, "query": q,
+                 "cuisine": base["cuisine"], "diet": c.get("diet"),
+                 "exclude_allergens": c.get("exclude_allergens") or None}
+    # Fetch top 2 menus concurrently when ordering now (1 search + 2 get_menu + add + preview = 5 calls),
+    # or top 3 when browsing; only probe remaining restaurants if none of the first batch fits after fees/ETA.
+    batch = 2 if c.get("order_now") else 3
+    batches = [rests[:batch], rests[batch:10]]
+    for group in batches:
+        if not group or dishes:
             break
-        m = await rt["mcp"].call("get_menu", {"restaurant_id": r["restaurant_id"], "eligible_only": True,
-                                              "max_price": budget, "min_spice": lo, "max_spice": hi, "query": q,
-                                              "cuisine": base["cuisine"], "diet": c.get("diet"),
-                                              "exclude_allergens": c.get("exclude_allergens") or None})
-        if not m.get("ok"):
-            continue
-        before = len(dishes)
-        mr = m["result"]
-        for d in mr["dishes"]:
-            sub = d["price"] * qty
-            est = sub + (mr["delivery_fee_below_free_threshold"] if sub < mr["free_delivery_above"] else 0) + \
-                mr["platform_fee"]
-            if explicit_budget is not None and est > explicit_budget:
+        menus = await asyncio.gather(*(rt["mcp"].call("get_menu", {"restaurant_id": r["restaurant_id"], **menu_args})
+                                       for r in group))
+        for r, m in zip(group, menus):
+            if not m.get("ok"):
                 continue
-            if budget is not None and explicit_budget is None and d["price"] + (est - sub) > budget:
-                continue      # even one portion is over the profile budget; more portions -> the cart will ask
-            if c.get("max_eta_minutes") and d.get("eta_minutes", 0) > c["max_eta_minutes"]:
-                continue   # restaurant fits, but this dish's prep time would break the ETA limit
-            words = set(re.findall(r"[a-z]{3,}", (c.get("query") or "").lower()))
-            score = 3 * len(words & set(re.findall(r"[a-z]{3,}", d["name"].lower())))
-            score += (r["rating"] or 3.5) / 5 + (d.get("rating") or 3.5) / 5 + \
-                (1 - min(est / max(budget or 1000, 1), 2)) * (1.5 if c.get("cheaper") else 0.5)
-            score -= r["eta_minutes"] / 120
-            if c.get("spice") in ("spicy", "very_spicy"):
-                score += (d["spice_level"] or 0) * 0.3
-            if d["course"] in ("Dessert",) and not re.search(r"dessert|sweet|cake|ice", c.get("query") or ""):
-                score -= 1.0
-            dishes.append({"dish_id": d["dish_id"], "name": d["name"], "price": d["price"],
-                           "spice_level": d["spice_level"], "diet": d["diet"], "allergens": d["allergens"],
-                           "restaurant_id": r["restaurant_id"], "restaurant_name": r["name"],
-                           "eta_minutes": d.get("eta_minutes") or r["eta_minutes"], "est_total": est,
-                           "rating": d.get("rating"),
-                           "score": round(score, 3)})
-        if len(dishes) > before:
-            found_rests += 1
+            mr = m["result"]
+            for d in mr["dishes"]:
+                sub = d["price"] * qty
+                est = sub + (mr["delivery_fee_below_free_threshold"] if sub < mr["free_delivery_above"] else 0) + \
+                    mr["platform_fee"]
+                if explicit_budget is not None and est > explicit_budget:
+                    continue
+                if budget is not None and explicit_budget is None and d["price"] + (est - sub) > budget:
+                    continue      # even one portion is over the profile budget; more portions -> the cart will ask
+                if c.get("max_eta_minutes") and d.get("eta_minutes", 0) > c["max_eta_minutes"]:
+                    continue   # restaurant fits, but this dish's prep time would break the ETA limit
+                words = set(re.findall(r"[a-z]{3,}", (c.get("query") or "").lower()))
+                score = 3 * len(words & set(re.findall(r"[a-z]{3,}", d["name"].lower())))
+                score += (r["rating"] or 3.5) / 5 + (d.get("rating") or 3.5) / 5 + \
+                    (1 - min(est / max(budget or 1000, 1), 2)) * (1.5 if c.get("cheaper") else 0.5)
+                score -= r["eta_minutes"] / 120
+                if c.get("spice") in ("spicy", "very_spicy"):
+                    score += (d["spice_level"] or 0) * 0.3
+                if d["course"] in ("Dessert",) and not re.search(r"dessert|sweet|cake|ice", c.get("query") or ""):
+                    score -= 1.0
+                dishes.append({"dish_id": d["dish_id"], "name": d["name"], "price": d["price"],
+                               "spice_level": d["spice_level"], "diet": d["diet"], "allergens": d["allergens"],
+                               "restaurant_id": r["restaurant_id"], "restaurant_name": r["name"],
+                               "eta_minutes": d.get("eta_minutes") or r["eta_minutes"], "est_total": est,
+                               "rating": d.get("rating"),
+                               "score": round(score, 3)})
     dishes.sort(key=lambda x: -x["score"])
     picked, seen = [], set()
     for d in dishes:

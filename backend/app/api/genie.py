@@ -101,8 +101,10 @@ async def chat(body: ChatIn, me: Principal = Depends(current)):
             text = res["reply"]
             for i in range(0, len(text), 24):  # stream the reply in chunks
                 await q.put({"type": "token", "text": text[i:i + 24]})
+            # "done" repeats the cards and cart so the client can reconcile even if an earlier event was lost
             await q.put({"type": "done", **{k: res[k] for k in ("conversation_id", "awaiting", "pending_confirmation",
-                                                                 "usage", "agent", "latency_ms", "reply", "lang")}})
+                                                                 "usage", "agent", "latency_ms", "reply", "lang",
+                                                                 "cards", "cart")}})
         except Exception as e:
             await q.put({"type": "error", "message": getattr(e, "message", None) or "Genie hit an error. Please retry."})
         finally:
@@ -120,7 +122,7 @@ async def chat(body: ChatIn, me: Principal = Depends(current)):
             if not task.done():
                 task.cancel()
     return StreamingResponse(gen(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 @router.get("/conversations")

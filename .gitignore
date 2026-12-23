@@ -21,3 +21,6 @@ frontend/dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# local helper prompt, not part of the submission
+ANTIGRAVITY_FIX_PROMPT.md

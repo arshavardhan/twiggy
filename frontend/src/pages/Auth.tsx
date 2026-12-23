@@ -33,7 +33,7 @@ export function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     try { await login(email, password); nav("/"); }
-    catch (err) { setError(err instanceof ApiError ? err.message : "Login failed"); }
+    catch (err) { setError(err instanceof ApiError && err.message ? err.message : "Sign-in failed. Please try again."); }
     finally { setBusy(false); }
   }
   return (
@@ -60,7 +60,7 @@ export function Signup() {
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     try { await signup({ ...f, default_budget: Number(f.default_budget), allergens }); nav("/"); }
-    catch (err) { setError(err instanceof ApiError ? err.message : "Signup failed"); }
+    catch (err) { setError(err instanceof ApiError && err.message ? err.message : "Sign-up failed. Please try again."); }
     finally { setBusy(false); }
   }
   return (
@@ -80,7 +80,7 @@ export function Signup() {
             </select></label>
         </div>
         <Field label="Address" value={f.address} onChange={set("address")} />
-        <Field label="Default budget (₹)" type="number" min={50} value={f.default_budget} onChange={set("default_budget")} />
+        <Field label="Default budget per order (₹50 – ₹1,00,000)" type="number" min={50} max={100000} value={f.default_budget} onChange={set("default_budget")} />
         <fieldset><legend className="mb-1 text-sm font-medium text-ink-soft">Allergies</legend>
           <div className="flex flex-wrap gap-2">{ALLERGENS.map(([v, l]) => (
             <label key={v} className={`cursor-pointer rounded-full border px-3 py-1 text-xs ${allergens.includes(v) ? "border-saffron bg-saffron-soft text-saffron-dark" : "border-line"}`}>
