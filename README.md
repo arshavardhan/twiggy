@@ -173,7 +173,7 @@ bill"). Add `?debug=1` to the URL to see MCP tool names and timings.
 | Rule-based parser as a fallback to Gemini | Works without a key or when the LLM is down; reproducible evals | Phrasings outside the rules are understood less well |
 | Opaque tokens in Postgres instead of JWTs | Real logout and revocation; one token for REST and MCP | A lookup per request (cached 30 s per instance) |
 | Unverifiable allergens block everything | Never presents a dish as safe without data | Users with untracked allergies get no suggestions |
-| Functions pinned to Vercel `sin1`, next to Neon | Each step makes many small queries; from the US region a step took 5–10 s | Users far from Singapore wait slightly longer for the first byte |
+| Functions set to Vercel `sin1` (project setting), next to Neon | Each step makes many small queries; from the US region a step took 5–10 s | Users far from Singapore wait slightly longer for the first byte |
 | In-memory rate limits | Simple, no extra service | Per instance, not global |
 
 ---

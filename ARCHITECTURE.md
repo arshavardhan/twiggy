@@ -110,7 +110,7 @@ START → understand ─┬─ search (→ add → preview, if the user asked to
 | Opaque tokens in Postgres instead of JWTs | Real logout and revocation; the same token for REST and MCP | A database lookup per request |
 | Unverifiable allergens block everything | Never presents a dish as safe without data | Users with untracked allergies get no suggestions |
 | Token check cached for 30 s per instance | One chat turn checks the same token several times; each check was a database round trip | A logged-out token can still work for up to 30 s on another server instance (logout clears it on the instance that handled it) |
-| Functions pinned to Vercel `sin1`, next to Neon `ap-southeast-1` | Each tool call makes dozens of queries; across the Pacific that was 5–10 s per call | Users far from Singapore wait slightly longer for the first byte |
+| Functions set to Vercel `sin1` (project setting), next to Neon `ap-southeast-1` | Each tool call makes dozens of queries; across the Pacific that was 5–10 s per call | Users far from Singapore wait slightly longer for the first byte |
 | In-memory rate limits | Simple, no extra service | Per instance, not global, on serverless |
 | One order for several restaurants | Matches how users think ("add this too") | Each restaurant delivers separately; the ETA is the slowest one |
 
