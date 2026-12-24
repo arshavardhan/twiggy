@@ -275,8 +275,8 @@ judged from the database (orders, cart, options shown, tool-call log), not from 
 |---|---|
 | Task success | **40 / 40** |
 | Constraint violations (diet, allergen, budget, ETA, closed restaurant, unapproved order) | **0** |
-| Average MCP tool calls per task | 4.5 |
-| Latency (median / p95, local) | ~0.2 s / ~0.55 s |
+| Average MCP tool calls per task | 4.25 |
+| Latency (median / p95, local) | ~0.24 s / ~0.62 s |
 | Cost | $0 (no LLM calls in this mode) |
 | Extra suites | 40 / 40 authored multi-turn and MCP security scenarios; 7 / 7 bonus-feature scenarios |
 

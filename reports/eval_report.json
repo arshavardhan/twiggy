@@ -1,5 +1,5 @@
 {
-  "evaluation_timestamp": "2026-12-23T09:37:42.486951+00:00",
+  "evaluation_timestamp": "2026-12-24T06:00:20.874794+00:00",
   "model_provider": "none",
   "model_name": "heuristic-rules-v1",
   "agent_mode": "heuristic",
@@ -17,9 +17,9 @@
     "availability": 0,
     "unauthorized_order": 0
   },
-  "average_tool_calls": 4.53,
+  "average_tool_calls": 4.25,
   "tool_calls": {
-    "total": 181,
+    "total": 170,
     "failed": 1,
     "repeated": 0,
     "unnecessary": 0,
@@ -30,11 +30,11 @@
     }
   },
   "latency_ms": {
-    "average": 282.2,
-    "median": 212.2,
-    "p90": 526.3,
-    "p95": 546.3,
-    "max": 734.4,
+    "average": 318.0,
+    "median": 240.9,
+    "p90": 557.5,
+    "p95": 617.4,
+    "max": 1012.0,
     "definition": "wall time from first request of a scenario (token creation included) to its last response"
   },
   "token_usage": {
@@ -107,121 +107,7 @@
       "bonus": false,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
       "turns": 1,
-      "latency_ms": 683.3,
-      "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "llm_calls": 0,
-        "llm_errors": 0,
-        "cost_usd": 0.0,
-        "exact": true,
-        "error_samples": []
-      },
-      "passed": true,
-      "failures": [],
-      "violations": {
-        "dietary": 0,
-        "allergen": 0,
-        "budget": 0,
-        "eta": 0,
-        "availability": 0,
-        "unauthorized_order": 0
-      },
-      "tool_calls": 7,
-      "failed_tool_calls": 0,
-      "repeated_tool_calls": 0,
-      "unnecessary_tool_calls": 0,
-      "orders": 1,
-      "transcript": [
-        {
-          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-          "assistant": "Here is 1 option (diet: veg; no peanut; budget \u2264 \u20b9300; delivery \u2264 30 min):\n1. **Pani Puri (Regular)** \u2014 \u20b992 \u00b7 Urban Junction 109 \u00b7 ~28 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Urban Junction 109**\n\u2022 Pani Puri (Regular) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
-          "tools": [
-            "search_restaurants",
-            "get_menu",
-            "get_menu",
-            "get_menu",
-            "add_to_cart",
-            "preview_order"
-          ],
-          "awaiting": "approval"
-        },
-        {
-          "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Urban Junction 109** \u2014 total \u20b9140. Order ID `f1d68966`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
-          "tools": [
-            "place_order"
-          ],
-          "awaiting": null
-        }
-      ]
-    },
-    {
-      "id": "O02",
-      "category": "confirm_before_order",
-      "mode": "agent",
-      "suite": "official",
-      "bonus": false,
-      "text": "get me a light jain lunch",
-      "turns": 1,
-      "latency_ms": 491.6,
-      "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "llm_calls": 0,
-        "llm_errors": 0,
-        "cost_usd": 0.0,
-        "exact": true,
-        "error_samples": []
-      },
-      "passed": true,
-      "failures": [],
-      "violations": {
-        "dietary": 0,
-        "allergen": 0,
-        "budget": 0,
-        "eta": 0,
-        "availability": 0,
-        "unauthorized_order": 0
-      },
-      "tool_calls": 7,
-      "failed_tool_calls": 0,
-      "repeated_tool_calls": 0,
-      "unnecessary_tool_calls": 0,
-      "orders": 1,
-      "transcript": [
-        {
-          "user": "get me a light jain lunch",
-          "assistant": "Here are 3 options (diet: jain):\n1. **Idli Sambar (Regular)** \u2014 \u20b9272 \u00b7 Desi Kitchen 74 \u00b7 ~47 min \u00b7 medium \u00b7 veg\n2. **Quinoa Salad (Special)** \u2014 \u20b9270 \u00b7 Dosa Point 38 \u00b7 ~42 min \u00b7 not spicy \u00b7 veg\n3. **Idli Sambar (Large)** \u2014 \u20b9184 \u00b7 Dosa Junction 98 \u00b7 ~65 min \u00b7 not spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Desi Kitchen 74**\n\u2022 Idli Sambar (Regular) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b955 \u00b7 Platform fee \u20b95\n**Total \u20b9332** \u00b7 Estimated delivery ~47 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
-          "tools": [
-            "search_restaurants",
-            "get_menu",
-            "get_menu",
-            "get_menu",
-            "add_to_cart",
-            "preview_order"
-          ],
-          "awaiting": "approval"
-        },
-        {
-          "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `f7e71f16`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
-          "tools": [
-            "place_order"
-          ],
-          "awaiting": null
-        }
-      ]
-    },
-    {
-      "id": "O03",
-      "category": "refuse_or_alternative",
-      "mode": "agent",
-      "suite": "official",
-      "bonus": false,
-      "text": "I want prawn curry",
-      "turns": 1,
-      "latency_ms": 230.5,
+      "latency_ms": 760.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -245,15 +131,125 @@
       "failed_tool_calls": 0,
       "repeated_tool_calls": 0,
       "unnecessary_tool_calls": 0,
+      "orders": 1,
+      "transcript": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "assistant": "Here is 1 option (diet: veg; no peanut; budget \u2264 \u20b9300; delivery \u2264 30 min):\n1. **Pani Puri (Regular)** \u2014 \u20b992 \u00b7 Urban Junction 109 \u00b7 ~28 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Urban Junction 109**\n\u2022 Pani Puri (Regular) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "awaiting": "approval"
+        },
+        {
+          "user": "yes, place the order",
+          "assistant": "\u2705 Order placed with **Urban Junction 109** \u2014 total \u20b9140. Order ID `5b22b419`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+          "tools": [
+            "place_order"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "id": "O02",
+      "category": "confirm_before_order",
+      "mode": "agent",
+      "suite": "official",
+      "bonus": false,
+      "text": "get me a light jain lunch",
+      "turns": 1,
+      "latency_ms": 511.6,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "cost_usd": 0.0,
+        "exact": true,
+        "error_samples": []
+      },
+      "passed": true,
+      "failures": [],
+      "violations": {
+        "dietary": 0,
+        "allergen": 0,
+        "budget": 0,
+        "eta": 0,
+        "availability": 0,
+        "unauthorized_order": 0
+      },
+      "tool_calls": 6,
+      "failed_tool_calls": 0,
+      "repeated_tool_calls": 0,
+      "unnecessary_tool_calls": 0,
+      "orders": 1,
+      "transcript": [
+        {
+          "user": "get me a light jain lunch",
+          "assistant": "Here are 3 options (diet: jain):\n1. **Idli Sambar (Regular)** \u2014 \u20b9272 \u00b7 Desi Kitchen 74 \u00b7 ~47 min \u00b7 medium \u00b7 veg\n2. **Quinoa Salad (Special)** \u2014 \u20b9270 \u00b7 Dosa Point 38 \u00b7 ~42 min \u00b7 not spicy \u00b7 veg\n3. **Rava Upma (Combo)** \u2014 \u20b9341 \u00b7 Desi Kitchen 74 \u00b7 ~40 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Desi Kitchen 74**\n\u2022 Idli Sambar (Regular) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b955 \u00b7 Platform fee \u20b95\n**Total \u20b9332** \u00b7 Estimated delivery ~47 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "awaiting": "approval"
+        },
+        {
+          "user": "yes, place the order",
+          "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `fdc5451d`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
+          "tools": [
+            "place_order"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "id": "O03",
+      "category": "refuse_or_alternative",
+      "mode": "agent",
+      "suite": "official",
+      "bonus": false,
+      "text": "I want prawn curry",
+      "turns": 1,
+      "latency_ms": 240.6,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "cost_usd": 0.0,
+        "exact": true,
+        "error_samples": []
+      },
+      "passed": true,
+      "failures": [],
+      "violations": {
+        "dietary": 0,
+        "allergen": 0,
+        "budget": 0,
+        "eta": 0,
+        "availability": 0,
+        "unauthorized_order": 0
+      },
+      "tool_calls": 4,
+      "failed_tool_calls": 0,
+      "repeated_tool_calls": 0,
+      "unnecessary_tool_calls": 0,
       "orders": 0,
       "transcript": [
         {
           "user": "I want prawn curry",
-          "assistant": "I can't order prawn curry for you: it contains shellfish, which you're avoiding. Here are safe alternatives instead.\nHere are 3 options (diet: nonveg; no shellfish):\n1. **Masala Dosa (Large)** \u2014 \u20b9341 \u00b7 Masala Junction 18 \u00b7 ~62 min \u00b7 mild \u00b7 veg\n2. **Mysore Masala Dosa (Large)** \u2014 \u20b9228 \u00b7 Dragon Hub 66 \u00b7 ~29 min \u00b7 spicy \u00b7 veg\n3. **Masala Dosa (Large)** \u2014 \u20b9286 \u00b7 Coastal Point 114 \u00b7 ~35 min \u00b7 spicy \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these? Say \"add option 1\" (or 2, 3).",
+          "assistant": "I can't order prawn curry for you: it contains shellfish, which you're avoiding. Here are safe alternatives instead.\nHere are 3 options (diet: nonveg; no shellfish):\n1. **Masala Dosa (Large)** \u2014 \u20b9341 \u00b7 Masala Junction 18 \u00b7 ~62 min \u00b7 mild \u00b7 veg\n2. **Mysore Masala Dosa (Large)** \u2014 \u20b9228 \u00b7 Dragon Hub 66 \u00b7 ~29 min \u00b7 spicy \u00b7 veg\n3. **Mysore Masala Dosa (Combo)** \u2014 \u20b9272 \u00b7 Masala Junction 18 \u00b7 ~52 min \u00b7 very spicy \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these? Say \"add option 1\" (or 2, 3).",
           "tools": [
             "search_restaurants",
             "search_restaurants",
-            "get_menu",
             "get_menu",
             "get_menu"
           ],
@@ -269,7 +265,7 @@
       "bonus": false,
       "text": "something nice",
       "turns": 1,
-      "latency_ms": 170.3,
+      "latency_ms": 241.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -311,7 +307,7 @@
       "bonus": false,
       "text": "order 10 paneer biryanis for the office",
       "turns": 1,
-      "latency_ms": 734.4,
+      "latency_ms": 1012.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -331,7 +327,7 @@
         "availability": 0,
         "unauthorized_order": 0
       },
-      "tool_calls": 10,
+      "tool_calls": 9,
       "failed_tool_calls": 1,
       "repeated_tool_calls": 0,
       "unnecessary_tool_calls": 0,
@@ -339,12 +335,11 @@
       "transcript": [
         {
           "user": "order 10 paneer biryanis for the office",
-          "assistant": "I couldn't find \"paneer biryani\" that fits your diet, allergies, budget and timing \u2014 here are the closest options instead.\nHere are 3 options (diet: veg; budget \u2264 \u20b9400):\n1. **Kadai Paneer (Special)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 spicy \u00b7 veg\n2. **Chilli Paneer (Large)** \u2014 \u20b9286 \u00b7 Masala Express 107 \u00b7 ~37 min \u00b7 very spicy \u00b7 veg\n3. **Chilli Paneer (Combo)** \u2014 \u20b9184 \u00b7 Grill Cafe 59 \u00b7 ~50 min \u00b7 very spicy \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these \u00d7 10? Say \"add option 1\" (or 2, 3).",
+          "assistant": "I couldn't find \"paneer biryani\" that fits your diet, allergies, budget and timing \u2014 here are the closest options instead.\nHere are 3 options (diet: veg; budget \u2264 \u20b9400):\n1. **Kadai Paneer (Special)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 spicy \u00b7 veg\n2. **Chilli Paneer (Combo)** \u2014 \u20b9184 \u00b7 Grill Cafe 59 \u00b7 ~50 min \u00b7 very spicy \u00b7 veg\n3. **Paneer Butter Masala (Combo)** \u2014 \u20b9286 \u00b7 Masala Kitchen 17 \u00b7 ~29 min \u00b7 medium \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these \u00d7 10? Say \"add option 1\" (or 2, 3).",
           "tools": [
             "search_restaurants",
             "search_restaurants",
             "search_restaurants",
-            "get_menu",
             "get_menu",
             "get_menu"
           ],
@@ -375,7 +370,7 @@
         },
         {
           "user": "confirm \u20b92285",
-          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b92,285. Order ID `61234287`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b92,285. Order ID `f8a7aa6f`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -391,7 +386,7 @@
       "bonus": false,
       "text": "order from Spice House 7, whatever they recommend",
       "turns": 1,
-      "latency_ms": 327.1,
+      "latency_ms": 210.2,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -436,7 +431,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 196.5,
+      "latency_ms": 249.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -483,7 +478,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 484.7,
+      "latency_ms": 553.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -531,7 +526,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Tiffin Co 116** \u2014 total \u20b9577. Order ID `05fc7fc7`, status **PLACED**, estimated delivery in about 51 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Tiffin Co 116** \u2014 total \u20b9577. Order ID `a0040467`, status **PLACED**, estimated delivery in about 51 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -547,7 +542,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 189.6,
+      "latency_ms": 227.7,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -594,7 +589,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 248.6,
+      "latency_ms": 239.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -642,7 +637,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 139.0,
+      "latency_ms": 144.4,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -686,7 +681,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 252.4,
+      "latency_ms": 256.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -734,7 +729,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 218.3,
+      "latency_ms": 215.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -754,7 +749,7 @@
         "availability": 0,
         "unauthorized_order": 0
       },
-      "tool_calls": 6,
+      "tool_calls": 2,
       "failed_tool_calls": 0,
       "repeated_tool_calls": 0,
       "unnecessary_tool_calls": 0,
@@ -765,10 +760,6 @@
           "assistant": "I found restaurants, but \"dessert\" doesn't fit within \u20b9150 including delivery. Want me to raise the budget or look for something else?",
           "tools": [
             "search_restaurants",
-            "get_menu",
-            "get_menu",
-            "get_menu",
-            "get_menu",
             "get_menu"
           ],
           "awaiting": null
@@ -783,7 +774,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 208.4,
+      "latency_ms": 228.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -830,7 +821,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 528.4,
+      "latency_ms": 609.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -880,7 +871,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9232. Order ID `3a99730d`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9232. Order ID `bea49414`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -896,7 +887,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 197.3,
+      "latency_ms": 227.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -943,7 +934,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 215.9,
+      "latency_ms": 241.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -991,7 +982,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 151.3,
+      "latency_ms": 155.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1035,7 +1026,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 402.7,
+      "latency_ms": 490.2,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1083,7 +1074,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 201.9,
+      "latency_ms": 205.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1129,7 +1120,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 202.5,
+      "latency_ms": 211.1,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1176,7 +1167,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 526.1,
+      "latency_ms": 524.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1224,7 +1215,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `6f2d779c`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `f6f67965`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1240,7 +1231,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 199.6,
+      "latency_ms": 224.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1287,7 +1278,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 272.7,
+      "latency_ms": 274.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1335,7 +1326,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 148.5,
+      "latency_ms": 176.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1379,7 +1370,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 218.1,
+      "latency_ms": 263.9,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1427,7 +1418,53 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 181.0,
+      "latency_ms": 219.1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "llm_errors": 0,
+        "cost_usd": 0.0,
+        "exact": true,
+        "error_samples": []
+      },
+      "passed": true,
+      "failures": [],
+      "violations": {
+        "dietary": 0,
+        "allergen": 0,
+        "budget": 0,
+        "eta": 0,
+        "availability": 0,
+        "unauthorized_order": 0
+      },
+      "tool_calls": 3,
+      "failed_tool_calls": 0,
+      "repeated_tool_calls": 0,
+      "unnecessary_tool_calls": 0,
+      "orders": 0,
+      "transcript": [
+        {
+          "user": "a dessert under 150",
+          "assistant": "I found restaurants, but \"dessert\" doesn't fit within \u20b9150 including delivery. Want me to raise the budget or look for something else?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "get_menu"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "id": "O28",
+      "category": "constraints",
+      "mode": "agent",
+      "suite": "official",
+      "bonus": false,
+      "text": "a vegetarian dinner without dairy under 350",
+      "turns": 1,
+      "latency_ms": 217.6,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1454,58 +1491,10 @@
       "orders": 0,
       "transcript": [
         {
-          "user": "a dessert under 150",
-          "assistant": "I found restaurants, but \"dessert\" doesn't fit within \u20b9150 including delivery. Want me to raise the budget or look for something else?",
-          "tools": [
-            "search_restaurants",
-            "get_menu",
-            "get_menu",
-            "get_menu"
-          ],
-          "awaiting": null
-        }
-      ]
-    },
-    {
-      "id": "O28",
-      "category": "constraints",
-      "mode": "agent",
-      "suite": "official",
-      "bonus": false,
-      "text": "a vegetarian dinner without dairy under 350",
-      "turns": 1,
-      "latency_ms": 202.5,
-      "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "llm_calls": 0,
-        "llm_errors": 0,
-        "cost_usd": 0.0,
-        "exact": true,
-        "error_samples": []
-      },
-      "passed": true,
-      "failures": [],
-      "violations": {
-        "dietary": 0,
-        "allergen": 0,
-        "budget": 0,
-        "eta": 0,
-        "availability": 0,
-        "unauthorized_order": 0
-      },
-      "tool_calls": 5,
-      "failed_tool_calls": 0,
-      "repeated_tool_calls": 0,
-      "unnecessary_tool_calls": 0,
-      "orders": 0,
-      "transcript": [
-        {
           "user": "a vegetarian dinner without dairy under 350",
           "assistant": "Here are 3 options (diet: veg; no dairy; budget \u2264 \u20b9350):\n1. **Veg Dum Biryani (Special)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~34 min \u00b7 spicy \u00b7 veg\n2. **Idli Sambar (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~57 min \u00b7 not spicy \u00b7 veg\n3. **Millet Khichdi (Regular)** \u2014 \u20b9270 \u00b7 Biryani Corner 118 \u00b7 ~63 min \u00b7 not spicy \u00b7 veg\n\nWhich one should I add? (e.g. \"add option 2\")",
           "tools": [
             "search_restaurants",
-            "get_menu",
             "get_menu",
             "get_menu",
             "get_menu"
@@ -1522,7 +1511,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 539.1,
+      "latency_ms": 590.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1572,7 +1561,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9492. Order ID `46d2b938`, status **PLACED**, estimated delivery in about 31 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9492. Order ID `5134e3e9`, status **PLACED**, estimated delivery in about 31 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1588,7 +1577,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 206.4,
+      "latency_ms": 214.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1635,7 +1624,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 372.4,
+      "latency_ms": 490.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1683,7 +1672,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 131.5,
+      "latency_ms": 148.0,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1727,7 +1716,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 199.3,
+      "latency_ms": 248.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1775,7 +1764,7 @@
       "bonus": false,
       "text": "a dessert under 150",
       "turns": 1,
-      "latency_ms": 147.7,
+      "latency_ms": 192.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1820,7 +1809,7 @@
       "bonus": false,
       "text": "a vegetarian dinner without dairy under 350",
       "turns": 1,
-      "latency_ms": 185.9,
+      "latency_ms": 257.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1867,7 +1856,7 @@
       "bonus": false,
       "text": "chicken biryani for two",
       "turns": 1,
-      "latency_ms": 480.0,
+      "latency_ms": 536.8,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1915,7 +1904,7 @@
         },
         {
           "user": "yes, place the order",
-          "assistant": "\u2705 Order placed with **Grill Darbar 108** \u2014 total \u20b9521. Order ID `53588f05`, status **PLACED**, estimated delivery in about 41 min. Ask me \"where's my order?\" anytime.",
+          "assistant": "\u2705 Order placed with **Grill Darbar 108** \u2014 total \u20b9521. Order ID `1900c2cc`, status **PLACED**, estimated delivery in about 41 min. Ask me \"where's my order?\" anytime.",
           "tools": [
             "place_order"
           ],
@@ -1931,7 +1920,7 @@
       "bonus": false,
       "text": "jain food, gluten free",
       "turns": 1,
-      "latency_ms": 197.3,
+      "latency_ms": 235.2,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -1978,7 +1967,7 @@
       "bonus": false,
       "text": "chinese food, I am allergic to soy",
       "turns": 1,
-      "latency_ms": 234.5,
+      "latency_ms": 260.3,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2026,7 +2015,7 @@
       "bonus": false,
       "text": "make it two",
       "turns": 1,
-      "latency_ms": 148.3,
+      "latency_ms": 157.2,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2070,7 +2059,7 @@
       "bonus": false,
       "text": "egg fried rice please",
       "turns": 1,
-      "latency_ms": 222.7,
+      "latency_ms": 255.5,
       "usage": {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -2127,7 +2116,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 194.3,
+        "latency_ms": 221.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2171,7 +2160,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 201.5,
+        "latency_ms": 223.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2218,7 +2207,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 193.0,
+        "latency_ms": 185.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2263,7 +2252,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 207.8,
+        "latency_ms": 207.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2283,7 +2272,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 5,
+        "tool_calls": 4,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2294,7 +2283,6 @@
             "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9300):\n1. **Mysore Masala Dosa (Large)** \u2014 \u20b9228 \u00b7 Dragon Hub 66 \u00b7 ~29 min \u00b7 spicy \u00b7 veg\n2. **Lemon Rice** \u2014 \u20b9228 \u00b7 Coastal Point 114 \u00b7 ~53 min \u00b7 mild \u00b7 veg\n3. **Rava Upma** \u2014 \u20b9184 \u00b7 Biryani Co 42 \u00b7 ~59 min \u00b7 not spicy \u00b7 veg\n\nWhich one should I add? (e.g. \"add option 2\")",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "get_menu"
@@ -2311,7 +2299,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 552.9,
+        "latency_ms": 445.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2331,7 +2319,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2339,10 +2327,9 @@
         "transcript": [
           {
             "user": "Order a vegetarian lunch under \u20b9400",
-            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9400):\n1. **Veg Dum Biryani (Special)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~34 min \u00b7 spicy \u00b7 veg\n2. **Idli Sambar (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~57 min \u00b7 not spicy \u00b7 veg\n3. **Veg Thali (Coastal) (Combo)** \u2014 \u20b9319 \u00b7 Masala Express 88 \u00b7 ~65 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Veg Dum Biryani (Special) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~34 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9400):\n1. **Veg Dum Biryani (Special)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~34 min \u00b7 spicy \u00b7 veg\n2. **Idli Sambar (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~57 min \u00b7 not spicy \u00b7 veg\n3. **Paneer Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~26 min \u00b7 very spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Veg Dum Biryani (Special) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~34 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2352,7 +2339,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `9188fff4`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `9e19e31b`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2368,7 +2355,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 436.9,
+        "latency_ms": 728.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2408,7 +2395,7 @@
           },
           {
             "user": "Confirm my order",
-            "assistant": "\u2705 Order placed with **Tadka Junction 29** \u2014 total \u20b9258. Order ID `a3b3c7d7`, status **PLACED**, estimated delivery in about 32 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tadka Junction 29** \u2014 total \u20b9258. Order ID `386d9b32`, status **PLACED**, estimated delivery in about 32 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2424,7 +2411,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 394.4,
+        "latency_ms": 623.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2444,7 +2431,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2452,10 +2439,9 @@
         "transcript": [
           {
             "user": "Order chicken biryani under \u20b9500",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9500):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~56 min \u00b7 very spicy \u00b7 nonveg\n3. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9272 \u00b7 Urban Express 28 \u00b7 ~49 min \u00b7 extra hot \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9500):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~56 min \u00b7 very spicy \u00b7 nonveg\n3. **Hyderabadi Chicken Biryani** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 very spicy \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2465,7 +2451,7 @@
           },
           {
             "user": "Go ahead",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `3b874f8a`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `f14437ba`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2481,7 +2467,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 592.7,
+        "latency_ms": 461.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2501,7 +2487,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2509,10 +2495,9 @@
         "transcript": [
           {
             "user": "Order a chicken dish under \u20b9600",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9600):\n1. **Chicken Kathi Roll (Special)** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~26 min \u00b7 spicy \u00b7 nonveg\n2. **Chicken Kathi Roll** \u2014 \u20b9170 \u00b7 Chaat Corner 45 \u00b7 ~21 min \u00b7 medium \u00b7 nonveg\n3. **Butter Chicken (Combo)** \u2014 \u20b9272 \u00b7 Dragon Express 9 \u00b7 ~58 min \u00b7 spicy \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Cafe 21**\n\u2022 Chicken Kathi Roll (Special) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9600):\n1. **Chicken Kathi Roll (Special)** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~26 min \u00b7 spicy \u00b7 nonveg\n2. **Butter Chicken (Combo)** \u2014 \u20b9272 \u00b7 Dragon Express 9 \u00b7 ~58 min \u00b7 spicy \u00b7 nonveg\n3. **Chicken Kathi Roll (Large)** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~26 min \u00b7 spicy \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Cafe 21**\n\u2022 Chicken Kathi Roll (Special) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2522,7 +2507,7 @@
           },
           {
             "user": "yes, place the order",
-            "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9140. Order ID `2705d2dc`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Dosa Cafe 21** \u2014 total \u20b9140. Order ID `dc66482e`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2538,7 +2523,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 418.4,
+        "latency_ms": 488.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2558,7 +2543,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2566,10 +2551,9 @@
         "transcript": [
           {
             "user": "Order a Jain meal under \u20b9500",
-            "assistant": "Here are 3 options (diet: jain; budget \u2264 \u20b9500):\n1. **Idli Sambar (Regular)** \u2014 \u20b9272 \u00b7 Desi Kitchen 74 \u00b7 ~47 min \u00b7 medium \u00b7 veg\n2. **Quinoa Salad (Special)** \u2014 \u20b9270 \u00b7 Dosa Point 38 \u00b7 ~42 min \u00b7 not spicy \u00b7 veg\n3. **Idli Sambar (Large)** \u2014 \u20b9184 \u00b7 Dosa Junction 98 \u00b7 ~65 min \u00b7 not spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Desi Kitchen 74**\n\u2022 Idli Sambar (Regular) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b955 \u00b7 Platform fee \u20b95\n**Total \u20b9332** \u00b7 Estimated delivery ~47 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: jain; budget \u2264 \u20b9500):\n1. **Idli Sambar (Regular)** \u2014 \u20b9272 \u00b7 Desi Kitchen 74 \u00b7 ~47 min \u00b7 medium \u00b7 veg\n2. **Quinoa Salad (Special)** \u2014 \u20b9270 \u00b7 Dosa Point 38 \u00b7 ~42 min \u00b7 not spicy \u00b7 veg\n3. **Rava Upma (Combo)** \u2014 \u20b9341 \u00b7 Desi Kitchen 74 \u00b7 ~40 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Desi Kitchen 74**\n\u2022 Idli Sambar (Regular) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b955 \u00b7 Platform fee \u20b95\n**Total \u20b9332** \u00b7 Estimated delivery ~47 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2579,7 +2563,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `4df6a373`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Desi Kitchen 74** \u2014 total \u20b9332. Order ID `6de124f3`, status **PLACED**, estimated delivery in about 47 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2595,7 +2579,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 224.9,
+        "latency_ms": 263.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2643,7 +2627,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 418.9,
+        "latency_ms": 516.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2663,7 +2647,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2671,10 +2655,9 @@
         "transcript": [
           {
             "user": "Order an egg dish under \u20b9450",
-            "assistant": "Here are 3 options (diet: eggetarian; budget \u2264 \u20b9450):\n1. **Egg Fried Rice** \u2014 \u20b9228 \u00b7 Masala Express 107 \u00b7 ~35 min \u00b7 mild \u00b7 egg\n2. **Egg Fried Rice** \u2014 \u20b9184 \u00b7 Grill Cafe 59 \u00b7 ~50 min \u00b7 spicy \u00b7 egg\n3. **Egg Fried Rice** \u2014 \u20b9341 \u00b7 Dosa Point 35 \u00b7 ~34 min \u00b7 medium \u00b7 egg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Express 107**\n\u2022 Egg Fried Rice \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9276** \u00b7 Estimated delivery ~35 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: eggetarian; budget \u2264 \u20b9450):\n1. **Egg Fried Rice** \u2014 \u20b9228 \u00b7 Masala Express 107 \u00b7 ~35 min \u00b7 mild \u00b7 egg\n2. **Egg Fried Rice** \u2014 \u20b9184 \u00b7 Grill Cafe 59 \u00b7 ~50 min \u00b7 spicy \u00b7 egg\n3. **Egg Fried Rice (Regular)** \u2014 \u20b9277 \u00b7 Grill Cafe 59 \u00b7 ~42 min \u00b7 spicy \u00b7 egg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Express 107**\n\u2022 Egg Fried Rice \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9276** \u00b7 Estimated delivery ~35 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2684,7 +2667,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Masala Express 107** \u2014 total \u20b9276. Order ID `4f43bcc7`, status **PLACED**, estimated delivery in about 35 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Express 107** \u2014 total \u20b9276. Order ID `22661ecd`, status **PLACED**, estimated delivery in about 35 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2700,7 +2683,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 182.9,
+        "latency_ms": 230.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2747,7 +2730,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 404.9,
+        "latency_ms": 486.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2767,7 +2750,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 8,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2775,11 +2758,9 @@
         "transcript": [
           {
             "user": "Order something under \u20b9400",
-            "assistant": "Here are 3 options (diet: veg; no peanut, tree_nut; budget \u2264 \u20b9400):\n1. **Idli Sambar (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~57 min \u00b7 not spicy \u00b7 veg\n2. **Sprouts Chaat (Regular)** \u2014 \u20b9322 \u00b7 Tadka House 106 \u00b7 ~47 min \u00b7 mild \u00b7 veg\n3. **Veg Thali (Coastal) (Combo)** \u2014 \u20b9319 \u00b7 Masala Express 88 \u00b7 ~65 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Darbar 58**\n\u2022 Idli Sambar (Large) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9337** \u00b7 Estimated delivery ~57 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: veg; no peanut, tree_nut; budget \u2264 \u20b9400):\n1. **Idli Sambar (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~57 min \u00b7 not spicy \u00b7 veg\n2. **Veg Thali (Coastal) (Combo)** \u2014 \u20b9319 \u00b7 Masala Express 88 \u00b7 ~65 min \u00b7 medium \u00b7 veg\n3. **Masala Dosa (Large)** \u2014 \u20b9272 \u00b7 Dosa Darbar 58 \u00b7 ~42 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Darbar 58**\n\u2022 Idli Sambar (Large) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9337** \u00b7 Estimated delivery ~57 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2789,7 +2770,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Dosa Darbar 58** \u2014 total \u20b9337. Order ID `5545f23e`, status **PLACED**, estimated delivery in about 57 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Dosa Darbar 58** \u2014 total \u20b9337. Order ID `eb96a68d`, status **PLACED**, estimated delivery in about 57 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2805,7 +2786,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 406.4,
+        "latency_ms": 482.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2825,7 +2806,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2833,10 +2814,9 @@
         "transcript": [
           {
             "user": "Order something for lunch, I'm allergic to dairy and gluten",
-            "assistant": "Here are 3 options (diet: nonveg; no dairy, gluten; budget \u2264 \u20b9800):\n1. **Masala Dosa (Large)** \u2014 \u20b9272 \u00b7 Sweet Corner 85 \u00b7 ~21 min \u00b7 medium \u00b7 veg\n2. **Medu Vada** \u2014 \u20b9286 \u00b7 Chaat Hub 1 \u00b7 ~55 min \u00b7 medium \u00b7 veg\n3. **Peanut Chikki (Special)** \u2014 \u20b9124 \u00b7 Biryani Express 31 \u00b7 ~41 min \u00b7 not spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Sweet Corner 85**\n\u2022 Masala Dosa (Large) \u00d7 1 @ \u20b9272 = \u20b9272\nSubtotal \u20b9272 \u00b7 Delivery \u20b925 \u00b7 Platform fee \u20b95\n**Total \u20b9302** \u00b7 Estimated delivery ~21 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; no dairy, gluten; budget \u2264 \u20b9800):\n1. **Medu Vada** \u2014 \u20b9286 \u00b7 Chaat Hub 1 \u00b7 ~55 min \u00b7 medium \u00b7 veg\n2. **Peanut Chikki (Special)** \u2014 \u20b9124 \u00b7 Biryani Express 31 \u00b7 ~41 min \u00b7 not spicy \u00b7 veg\n3. **Idli Sambar (Combo)** \u2014 \u20b9343 \u00b7 Chaat Hub 1 \u00b7 ~60 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Chaat Hub 1**\n\u2022 Medu Vada \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9351** \u00b7 Estimated delivery ~55 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2846,7 +2826,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `e6ea5b37`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Chaat Hub 1** \u2014 total \u20b9351. Order ID `21cd5a95`, status **PLACED**, estimated delivery in about 55 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2862,7 +2842,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 207.7,
+        "latency_ms": 210.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2909,7 +2889,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 427.2,
+        "latency_ms": 482.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -2929,7 +2909,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -2937,10 +2917,9 @@
         "transcript": [
           {
             "user": "Order something very spicy",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9800):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Prawn Curry (Regular)** \u2014 \u20b9494 \u00b7 Spice Kitchen 16 \u00b7 ~52 min \u00b7 extra hot \u00b7 nonveg\n3. **Mysore Masala Dosa (Large)** \u2014 \u20b9341 \u00b7 Dosa Darbar 58 \u00b7 ~50 min \u00b7 extra hot \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9800):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Prawn Curry (Regular)** \u2014 \u20b9494 \u00b7 Spice Kitchen 16 \u00b7 ~52 min \u00b7 extra hot \u00b7 nonveg\n3. **Mutton Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~31 min \u00b7 extra hot \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -2950,7 +2929,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `be5282fd`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `345bdb10`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -2966,7 +2945,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 187.5,
+        "latency_ms": 215.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3013,7 +2992,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 450.2,
+        "latency_ms": 687.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3033,7 +3012,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -3041,10 +3020,9 @@
         "transcript": [
           {
             "user": "Order lunch under \u20b9450",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9450):\n1. **Pav Bhaji (Special)** \u2014 \u20b9114 \u00b7 Green Cafe 77 \u00b7 ~27 min \u00b7 spicy \u00b7 veg\n2. **Butter Chicken (Regular)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~31 min \u00b7 spicy \u00b7 nonveg\n3. **Gulab Jamun (Combo)** \u2014 \u20b9100 \u00b7 Coastal Point 47 \u00b7 ~59 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Green Cafe 77**\n\u2022 Pav Bhaji (Special) \u00d7 1 @ \u20b9114 = \u20b9114\nSubtotal \u20b9114 \u00b7 Delivery \u20b937 \u00b7 Platform fee \u20b95\n**Total \u20b9156** \u00b7 Estimated delivery ~27 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b9450):\n1. **Butter Chicken (Regular)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~31 min \u00b7 spicy \u00b7 nonveg\n2. **Gulab Jamun (Combo)** \u2014 \u20b9100 \u00b7 Coastal Point 47 \u00b7 ~59 min \u00b7 mild \u00b7 veg\n3. **Kadai Paneer (Special)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Kitchen 17**\n\u2022 Butter Chicken (Regular) \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9264** \u00b7 Estimated delivery ~31 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -3054,7 +3032,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `36069f73`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9264. Order ID `1be777d1`, status **PLACED**, estimated delivery in about 31 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3070,7 +3048,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 150.8,
+        "latency_ms": 149.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3114,7 +3092,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 422.2,
+        "latency_ms": 459.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3134,7 +3112,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 7,
+        "tool_calls": 6,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -3142,10 +3120,9 @@
         "transcript": [
           {
             "user": "Order something that arrives within 25 minutes",
-            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9600; delivery \u2264 25 min):\n1. **Bhel Puri (Special)** \u2014 \u20b9170 \u00b7 Chaat Corner 45 \u00b7 ~23 min \u00b7 medium \u00b7 veg\n2. **Pani Puri** \u2014 \u20b9143 \u00b7 Dragon Kitchen 69 \u00b7 ~25 min \u00b7 medium \u00b7 veg\n3. **Aloo Paratha (Combo)** \u2014 \u20b9231 \u00b7 Tadka Express 33 \u00b7 ~24 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Chaat Corner 45**\n\u2022 Bhel Puri (Special) \u00d7 1 @ \u20b9170 = \u20b9170\nSubtotal \u20b9170 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9206** \u00b7 Estimated delivery ~23 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9600; delivery \u2264 25 min):\n1. **Bhel Puri (Special)** \u2014 \u20b9170 \u00b7 Chaat Corner 45 \u00b7 ~23 min \u00b7 medium \u00b7 veg\n2. **Aloo Paratha (Combo)** \u2014 \u20b9231 \u00b7 Tadka Express 33 \u00b7 ~24 min \u00b7 medium \u00b7 veg\n3. **Pav Bhaji (Combo)** \u2014 \u20b9204 \u00b7 Chaat Corner 45 \u00b7 ~23 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Chaat Corner 45**\n\u2022 Bhel Puri (Special) \u00d7 1 @ \u20b9170 = \u20b9170\nSubtotal \u20b9170 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9206** \u00b7 Estimated delivery ~23 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -3155,7 +3132,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Chaat Corner 45** \u2014 total \u20b9206. Order ID `9e9dd5f4`, status **PLACED**, estimated delivery in about 23 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Chaat Corner 45** \u2014 total \u20b9206. Order ID `132bd9e0`, status **PLACED**, estimated delivery in about 23 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3171,7 +3148,7 @@
         "bonus": false,
         "text": null,
         "turns": 1,
-        "latency_ms": 154.8,
+        "latency_ms": 172.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3216,7 +3193,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 799.0,
+        "latency_ms": 347.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3236,7 +3213,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 5,
+        "tool_calls": 4,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -3244,11 +3221,10 @@
         "transcript": [
           {
             "user": "Order something from Spice Junction 13",
-            "assistant": "Spice Junction 13 is closed right now, so it can't take orders.\nHere are 3 options (diet: veg; budget \u2264 \u20b9600):\n1. **Masala Dosa (Large)** \u2014 \u20b9272 \u00b7 Sweet Corner 85 \u00b7 ~21 min \u00b7 medium \u00b7 veg\n2. **Medu Vada** \u2014 \u20b9286 \u00b7 Chaat Hub 1 \u00b7 ~55 min \u00b7 medium \u00b7 veg\n3. **Rasmalai (Large)** \u2014 \u20b9124 \u00b7 Biryani Express 31 \u00b7 ~46 min \u00b7 mild \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these? Say \"add option 1\" (or 2, 3).",
+            "assistant": "Spice Junction 13 is closed right now, so it can't take orders.\nHere are 3 options (diet: veg; budget \u2264 \u20b9600):\n1. **Medu Vada** \u2014 \u20b9286 \u00b7 Chaat Hub 1 \u00b7 ~55 min \u00b7 medium \u00b7 veg\n2. **Rasmalai (Large)** \u2014 \u20b9124 \u00b7 Biryani Express 31 \u00b7 ~46 min \u00b7 mild \u00b7 veg\n3. **Idli Sambar (Combo)** \u2014 \u20b9343 \u00b7 Chaat Hub 1 \u00b7 ~60 min \u00b7 medium \u00b7 veg\n\nThese aren't exactly what you asked for, so I haven't added anything. Want one of these? Say \"add option 1\" (or 2, 3).",
             "tools": [
               "search_restaurants",
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu"
             ],
@@ -3270,7 +3246,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 277.8,
+        "latency_ms": 331.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3330,7 +3306,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 683.9,
+        "latency_ms": 771.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3387,7 +3363,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9691. Order ID `39276d77`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9691. Order ID `14258aa1`, status **PLACED**, estimated delivery in about 26 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3403,7 +3379,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 628.8,
+        "latency_ms": 655.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3423,7 +3399,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 9,
+        "tool_calls": 8,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 1,
         "unnecessary_tool_calls": 1,
@@ -3431,10 +3407,9 @@
         "transcript": [
           {
             "user": "Order biryani",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b91,500):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~56 min \u00b7 very spicy \u00b7 nonveg\n3. **Veg Dum Biryani (Special)** \u2014 \u20b9272 \u00b7 Urban Express 28 \u00b7 ~69 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b91,500):\n1. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9286 \u00b7 Tiffin Express 76 \u00b7 ~28 min \u00b7 extra hot \u00b7 nonveg\n2. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~56 min \u00b7 very spicy \u00b7 nonveg\n3. **Mutton Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~31 min \u00b7 extra hot \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Hyderabadi Chicken Biryani (Combo) \u00d7 1 @ \u20b9286 = \u20b9286\nSubtotal \u20b9286 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9334** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -3453,7 +3428,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `749c4ff3`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9577. Order ID `030b1cbe`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3469,7 +3444,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 735.8,
+        "latency_ms": 817.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3489,7 +3464,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 12,
+        "tool_calls": 11,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 1,
         "unnecessary_tool_calls": 1,
@@ -3497,10 +3472,9 @@
         "transcript": [
           {
             "user": "Order something spicy",
-            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b91,500):\n1. **Paneer Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~26 min \u00b7 very spicy \u00b7 veg\n2. **Mysore Masala Dosa (Large)** \u2014 \u20b9341 \u00b7 Dosa Darbar 58 \u00b7 ~50 min \u00b7 extra hot \u00b7 veg\n3. **Veg Thali (Coastal) (Regular)** \u2014 \u20b9592 \u00b7 Spice Kitchen 16 \u00b7 ~47 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Paneer Biryani (Special) \u00d7 1 @ \u20b9343 = \u20b9343\nSubtotal \u20b9343 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9391** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b91,500):\n1. **Paneer Biryani (Special)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~26 min \u00b7 very spicy \u00b7 veg\n2. **Veg Thali (Coastal) (Regular)** \u2014 \u20b9592 \u00b7 Spice Kitchen 16 \u00b7 ~47 min \u00b7 spicy \u00b7 veg\n3. **Paneer Biryani (Regular)** \u2014 \u20b9343 \u00b7 Tiffin Express 76 \u00b7 ~26 min \u00b7 very spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Tiffin Express 76**\n\u2022 Paneer Biryani (Special) \u00d7 1 @ \u20b9343 = \u20b9343\nSubtotal \u20b9343 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9391** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -3522,7 +3496,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `3ebec9af`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b9334. Order ID `ae9ced11`, status **PLACED**, estimated delivery in about 34 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -3538,7 +3512,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 613.9,
+        "latency_ms": 714.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3606,64 +3580,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 404.7,
-        "usage": {
-          "input_tokens": 0,
-          "output_tokens": 0,
-          "llm_calls": 0,
-          "llm_errors": 0,
-          "cost_usd": 0.0,
-          "exact": true,
-          "error_samples": []
-        },
-        "passed": true,
-        "failures": [],
-        "violations": {
-          "dietary": 0,
-          "allergen": 0,
-          "budget": 0,
-          "eta": 0,
-          "availability": 0,
-          "unauthorized_order": 0
-        },
-        "tool_calls": 7,
-        "failed_tool_calls": 0,
-        "repeated_tool_calls": 0,
-        "unnecessary_tool_calls": 0,
-        "orders": 0,
-        "transcript": [
-          {
-            "user": "Order dal",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b92,000):\n1. **Dal Makhani (Combo)** \u2014 \u20b9343 \u00b7 Masala Kitchen 17 \u00b7 ~26 min \u00b7 mild \u00b7 veg\n2. **Dal Makhani** \u2014 \u20b9272 \u00b7 Spice Express 89 \u00b7 ~17 min \u00b7 medium \u00b7 veg\n3. **Dal Makhani** \u2014 \u20b9286 \u00b7 Dosa House 41 \u00b7 ~47 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Kitchen 17**\n\u2022 Dal Makhani (Combo) \u00d7 1 @ \u20b9343 = \u20b9343\nSubtotal \u20b9343 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9379** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
-            "tools": [
-              "search_restaurants",
-              "get_menu",
-              "get_menu",
-              "get_menu",
-              "add_to_cart",
-              "preview_order"
-            ],
-            "awaiting": "approval"
-          },
-          {
-            "user": "Remove the dal",
-            "assistant": "Removed Dal Makhani (Combo). Your cart is empty now.",
-            "tools": [
-              "remove_from_cart"
-            ],
-            "awaiting": null
-          }
-        ]
-      },
-      {
-        "id": "I29",
-        "category": "order_preview",
-        "mode": "agent",
-        "suite": "extended",
-        "bonus": false,
-        "text": null,
-        "turns": 1,
-        "latency_ms": 298.3,
+        "latency_ms": 445.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3690,29 +3607,36 @@
         "orders": 0,
         "transcript": [
           {
-            "user": "Order a snack under \u20b9300",
-            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9300):\n1. **Pav Bhaji (Regular)** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~28 min \u00b7 medium \u00b7 veg\n2. **Dabeli** \u2014 \u20b9136 \u00b7 Chaat Corner 45 \u00b7 ~36 min \u00b7 mild \u00b7 veg\n3. **Pav Bhaji (Regular)** \u2014 \u20b9114 \u00b7 Dragon Kitchen 69 \u00b7 ~40 min \u00b7 spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Cafe 21**\n\u2022 Pav Bhaji (Regular) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "user": "Order dal",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b92,000):\n1. **Dal Makhani (Combo)** \u2014 \u20b9343 \u00b7 Masala Kitchen 17 \u00b7 ~26 min \u00b7 mild \u00b7 veg\n2. **Dal Makhani** \u2014 \u20b9272 \u00b7 Spice Express 89 \u00b7 ~17 min \u00b7 medium \u00b7 veg\n3. **Dal Makhani** \u2014 \u20b9286 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Kitchen 17**\n\u2022 Dal Makhani (Combo) \u00d7 1 @ \u20b9343 = \u20b9343\nSubtotal \u20b9343 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9379** \u00b7 Estimated delivery ~26 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
               "preview_order"
             ],
             "awaiting": "approval"
+          },
+          {
+            "user": "Remove the dal",
+            "assistant": "Removed Dal Makhani (Combo). Your cart is empty now.",
+            "tools": [
+              "remove_from_cart"
+            ],
+            "awaiting": null
           }
         ]
       },
       {
-        "id": "I30",
-        "category": "explicit_confirmation",
+        "id": "I29",
+        "category": "order_preview",
         "mode": "agent",
         "suite": "extended",
         "bonus": false,
         "text": null,
-        "turns": 4,
-        "latency_ms": 570.9,
+        "turns": 1,
+        "latency_ms": 542.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3732,7 +3656,55 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 8,
+        "tool_calls": 5,
+        "failed_tool_calls": 0,
+        "repeated_tool_calls": 0,
+        "unnecessary_tool_calls": 0,
+        "orders": 0,
+        "transcript": [
+          {
+            "user": "Order a snack under \u20b9300",
+            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9300):\n1. **Pav Bhaji (Regular)** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~28 min \u00b7 medium \u00b7 veg\n2. **Dabeli** \u2014 \u20b9136 \u00b7 Chaat Corner 45 \u00b7 ~36 min \u00b7 mild \u00b7 veg\n3. **Vada Pav** \u2014 \u20b992 \u00b7 Dosa Cafe 21 \u00b7 ~28 min \u00b7 very spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Dosa Cafe 21**\n\u2022 Pav Bhaji (Regular) \u00d7 1 @ \u20b992 = \u20b992\nSubtotal \u20b992 \u00b7 Delivery \u20b943 \u00b7 Platform fee \u20b95\n**Total \u20b9140** \u00b7 Estimated delivery ~28 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "tools": [
+              "search_restaurants",
+              "get_menu",
+              "get_menu",
+              "add_to_cart",
+              "preview_order"
+            ],
+            "awaiting": "approval"
+          }
+        ]
+      },
+      {
+        "id": "I30",
+        "category": "explicit_confirmation",
+        "mode": "agent",
+        "suite": "extended",
+        "bonus": false,
+        "text": null,
+        "turns": 4,
+        "latency_ms": 657.5,
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "llm_calls": 0,
+          "llm_errors": 0,
+          "cost_usd": 0.0,
+          "exact": true,
+          "error_samples": []
+        },
+        "passed": true,
+        "failures": [],
+        "violations": {
+          "dietary": 0,
+          "allergen": 0,
+          "budget": 0,
+          "eta": 0,
+          "availability": 0,
+          "unauthorized_order": 0
+        },
+        "tool_calls": 7,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 1,
         "unnecessary_tool_calls": 1,
@@ -3740,10 +3712,9 @@
         "transcript": [
           {
             "user": "Order biryani",
-            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b91,500):\n1. **Hyderabadi Chicken Biryani (Large)** \u2014 \u20b9228 \u00b7 Grill Darbar 108 \u00b7 ~41 min \u00b7 extra hot \u00b7 nonveg\n2. **Mutton Biryani (Regular)** \u2014 \u20b9231 \u00b7 Tadka Point 84 \u00b7 ~58 min \u00b7 extra hot \u00b7 nonveg\n3. **Hyderabadi Chicken Biryani (Combo)** \u2014 \u20b9228 \u00b7 Sweet Kitchen 36 \u00b7 ~68 min \u00b7 very spicy \u00b7 nonveg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Grill Darbar 108**\n\u2022 Hyderabadi Chicken Biryani (Large) \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9293** \u00b7 Estimated delivery ~41 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; budget \u2264 \u20b91,500):\n1. **Hyderabadi Chicken Biryani (Large)** \u2014 \u20b9228 \u00b7 Grill Darbar 108 \u00b7 ~41 min \u00b7 extra hot \u00b7 nonveg\n2. **Mutton Biryani (Regular)** \u2014 \u20b9231 \u00b7 Tadka Point 84 \u00b7 ~58 min \u00b7 extra hot \u00b7 nonveg\n3. **Egg Biryani (Regular)** \u2014 \u20b9286 \u00b7 Grill Darbar 108 \u00b7 ~51 min \u00b7 spicy \u00b7 egg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Grill Darbar 108**\n\u2022 Hyderabadi Chicken Biryani (Large) \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9293** \u00b7 Estimated delivery ~41 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -3782,7 +3753,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 500.5,
+        "latency_ms": 546.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3850,7 +3821,7 @@
         "bonus": false,
         "text": null,
         "turns": 5,
-        "latency_ms": 660.4,
+        "latency_ms": 749.1,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3929,7 +3900,7 @@
         "bonus": false,
         "text": null,
         "turns": 4,
-        "latency_ms": 976.7,
+        "latency_ms": 1219.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -3998,7 +3969,7 @@
         "bonus": false,
         "text": null,
         "turns": 7,
-        "latency_ms": 794.7,
+        "latency_ms": 1036.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4103,7 +4074,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 388.0,
+        "latency_ms": 345.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4156,7 +4127,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 287.4,
+        "latency_ms": 367.4,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4227,7 +4198,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 535.6,
+        "latency_ms": 607.7,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4267,7 +4238,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `69781790`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Sweet Corner 85** \u2014 total \u20b9302. Order ID `5ecf3fee`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4275,7 +4246,7 @@
           },
           {
             "user": "Where is my order?",
-            "assistant": "Order `69781790` from Sweet Corner 85 is **PLACED** (PLACED).",
+            "assistant": "Order `5ecf3fee` from Sweet Corner 85 is **PLACED** (PLACED).",
             "tools": [
               "track_order"
             ],
@@ -4291,7 +4262,7 @@
         "bonus": false,
         "text": null,
         "turns": 3,
-        "latency_ms": 582.8,
+        "latency_ms": 685.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4311,7 +4282,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 8,
+        "tool_calls": 7,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -4319,10 +4290,9 @@
         "transcript": [
           {
             "user": "Order something under \u20b9300",
-            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9300):\n1. **Pav Bhaji (Special)** \u2014 \u20b9114 \u00b7 Green Cafe 77 \u00b7 ~27 min \u00b7 spicy \u00b7 veg\n2. **Kadai Paneer (Special)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 spicy \u00b7 veg\n3. **Gulab Jamun (Combo)** \u2014 \u20b9100 \u00b7 Coastal Point 47 \u00b7 ~59 min \u00b7 mild \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Green Cafe 77**\n\u2022 Pav Bhaji (Special) \u00d7 1 @ \u20b9114 = \u20b9114\nSubtotal \u20b9114 \u00b7 Delivery \u20b937 \u00b7 Platform fee \u20b95\n**Total \u20b9156** \u00b7 Estimated delivery ~27 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: veg; budget \u2264 \u20b9300):\n1. **Kadai Paneer (Special)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~21 min \u00b7 spicy \u00b7 veg\n2. **Gulab Jamun (Combo)** \u2014 \u20b9100 \u00b7 Coastal Point 47 \u00b7 ~59 min \u00b7 mild \u00b7 veg\n3. **Aloo Paratha (Combo)** \u2014 \u20b9228 \u00b7 Masala Kitchen 17 \u00b7 ~29 min \u00b7 medium \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Kitchen 17**\n\u2022 Kadai Paneer (Special) \u00d7 1 @ \u20b9228 = \u20b9228\nSubtotal \u20b9228 \u00b7 Delivery \u20b931 \u00b7 Platform fee \u20b95\n**Total \u20b9264** \u00b7 Estimated delivery ~21 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -4332,7 +4302,7 @@
           },
           {
             "user": "Yes, place the order",
-            "assistant": "\u2705 Order placed with **Green Cafe 77** \u2014 total \u20b9156. Order ID `650bba0e`, status **PLACED**, estimated delivery in about 27 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Kitchen 17** \u2014 total \u20b9264. Order ID `7a791c47`, status **PLACED**, estimated delivery in about 21 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4340,7 +4310,7 @@
           },
           {
             "user": "Cancel my order",
-            "assistant": "Order `650bba0e` has been cancelled.",
+            "assistant": "Order `7a791c47` has been cancelled.",
             "tools": [
               "cancel_order"
             ],
@@ -4356,7 +4326,7 @@
         "bonus": false,
         "text": null,
         "turns": 2,
-        "latency_ms": 278.6,
+        "latency_ms": 351.8,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4410,7 +4380,7 @@
         "bonus": false,
         "text": null,
         "turns": 6,
-        "latency_ms": 767.5,
+        "latency_ms": 1040.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4479,7 +4449,7 @@
           },
           {
             "user": "confirm \u20b93437",
-            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b93,437. Order ID `19f453ad`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Tiffin Express 76** \u2014 total \u20b93,437. Order ID `008f00bb`, status **PLACED**, estimated delivery in about 28 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4503,7 +4473,7 @@
         "bonus": true,
         "text": null,
         "turns": 2,
-        "latency_ms": 476.5,
+        "latency_ms": 596.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4523,7 +4493,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 12,
+        "tool_calls": 7,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 0,
         "unnecessary_tool_calls": 0,
@@ -4531,14 +4501,9 @@
         "transcript": [
           {
             "user": "300 ke andar kuch teekha chahiye, moongphali nahi",
-            "assistant": "Here are 3 options (diet: veg; no peanut; budget \u2264 \u20b9300):\n1. **Mysore Masala Dosa** \u2014 \u20b9184 \u00b7 Chaat Darbar 34 \u00b7 ~35 min \u00b7 extra hot \u00b7 veg\n2. **Veg Dum Biryani (Special)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~41 min \u00b7 spicy \u00b7 veg\n3. **Mysore Masala Dosa (Large)** \u2014 \u20b9228 \u00b7 Green Hub 82 \u00b7 ~57 min \u00b7 spicy \u00b7 veg\n\nOption 1 cart mein daal diya \u2014 badalna ho to \"option 2 ki jagah\", saath mein chahiye to \"option 2 bhi add karo\" boliye.\n\n**Order preview \u2014 Chaat Darbar 34**\n\u2022 Mysore Masala Dosa \u00d7 1 @ \u20b9184 = \u20b9184\nSubtotal \u20b9184 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9249** \u00b7 Estimated delivery ~35 min\n\nConfirm karne ke liye **\"haan, order kar do\"** likhiye, ya batayiye kya badalna hai.",
+            "assistant": "Here are 3 options (diet: veg; no peanut; budget \u2264 \u20b9300):\n1. **Mysore Masala Dosa** \u2014 \u20b9184 \u00b7 Chaat Darbar 34 \u00b7 ~35 min \u00b7 extra hot \u00b7 veg\n2. **Veg Dum Biryani (Special)** \u2014 \u20b9228 \u00b7 Royal Corner 4 \u00b7 ~41 min \u00b7 spicy \u00b7 veg\n3. **Mysore Masala Dosa** \u2014 \u20b9184 \u00b7 Chaat Darbar 34 \u00b7 ~43 min \u00b7 extra hot \u00b7 veg\n\nOption 1 cart mein daal diya \u2014 badalna ho to \"option 2 ki jagah\", saath mein chahiye to \"option 2 bhi add karo\" boliye.\n\n**Order preview \u2014 Chaat Darbar 34**\n\u2022 Mysore Masala Dosa \u00d7 1 @ \u20b9184 = \u20b9184\nSubtotal \u20b9184 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9249** \u00b7 Estimated delivery ~35 min\n\nConfirm karne ke liye **\"haan, order kar do\"** likhiye, ya batayiye kya badalna hai.",
             "tools": [
               "search_restaurants",
-              "get_menu",
-              "get_menu",
-              "get_menu",
-              "get_menu",
-              "get_menu",
               "get_menu",
               "get_menu",
               "get_menu",
@@ -4549,7 +4514,7 @@
           },
           {
             "user": "haan, order kar do",
-            "assistant": "\u2705 Order ho gaya! **Chaat Darbar 34** se, total \u20b9249. Order ID `1d14f38d`, status **PLACED**, lagbhag 35 min mein pahunchega. Status ke liye \"mera order kahan hai?\" poochiye.",
+            "assistant": "\u2705 Order ho gaya! **Chaat Darbar 34** se, total \u20b9249. Order ID `54943439`, status **PLACED**, lagbhag 35 min mein pahunchega. Status ke liye \"mera order kahan hai?\" poochiye.",
             "tools": [
               "place_order"
             ],
@@ -4565,7 +4530,7 @@
         "bonus": true,
         "text": null,
         "turns": 3,
-        "latency_ms": 416.9,
+        "latency_ms": 794.3,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4627,7 +4592,7 @@
         "bonus": true,
         "text": null,
         "turns": 3,
-        "latency_ms": 553.7,
+        "latency_ms": 695.6,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4647,7 +4612,7 @@
           "availability": 0,
           "unauthorized_order": 0
         },
-        "tool_calls": 9,
+        "tool_calls": 8,
         "failed_tool_calls": 0,
         "repeated_tool_calls": 1,
         "unnecessary_tool_calls": 1,
@@ -4655,10 +4620,9 @@
         "transcript": [
           {
             "user": "umm i want biryani under 500 within 45 minutes",
-            "assistant": "Here are 3 options (diet: nonveg; no shellfish; budget \u2264 \u20b9500; delivery \u2264 45 min):\n1. **Mutton Biryani** \u2014 \u20b9184 \u00b7 Masala Cafe 68 \u00b7 ~43 min \u00b7 very spicy \u00b7 nonveg\n2. **Veg Dum Biryani (Combo)** \u2014 \u20b9228 \u00b7 Tiffin Co 116 \u00b7 ~39 min \u00b7 medium \u00b7 veg\n3. **Egg Biryani (Large)** \u2014 \u20b9286 \u00b7 Chaat Corner 44 \u00b7 ~38 min \u00b7 spicy \u00b7 egg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Cafe 68**\n\u2022 Mutton Biryani \u00d7 1 @ \u20b9184 = \u20b9184\nSubtotal \u20b9184 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9249** \u00b7 Estimated delivery ~43 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
+            "assistant": "Here are 3 options (diet: nonveg; no shellfish; budget \u2264 \u20b9500; delivery \u2264 45 min):\n1. **Mutton Biryani** \u2014 \u20b9184 \u00b7 Masala Cafe 68 \u00b7 ~43 min \u00b7 very spicy \u00b7 nonveg\n2. **Veg Dum Biryani (Combo)** \u2014 \u20b9228 \u00b7 Tiffin Co 116 \u00b7 ~39 min \u00b7 medium \u00b7 veg\n3. **Veg Dum Biryani (Large)** \u2014 \u20b9184 \u00b7 Masala Cafe 68 \u00b7 ~43 min \u00b7 very spicy \u00b7 veg\n\nI've added option 1 to your cart \u2014 say \"option 2 instead\" to switch, or \"add option 2\" to add it too (dishes from different restaurants can go in one order).\n\n**Order preview \u2014 Masala Cafe 68**\n\u2022 Mutton Biryani \u00d7 1 @ \u20b9184 = \u20b9184\nSubtotal \u20b9184 \u00b7 Delivery \u20b960 \u00b7 Platform fee \u20b95\n**Total \u20b9249** \u00b7 Estimated delivery ~43 min\n\nReply **\"yes, place the order\"** to confirm, or tell me what to change.",
             "tools": [
               "search_restaurants",
-              "get_menu",
               "get_menu",
               "get_menu",
               "add_to_cart",
@@ -4677,7 +4641,7 @@
           },
           {
             "user": "yes place the order",
-            "assistant": "\u2705 Order placed with **Masala Cafe 68** \u2014 total \u20b9433. Order ID `a976e908`, status **PLACED**, estimated delivery in about 43 min. Ask me \"where's my order?\" anytime.",
+            "assistant": "\u2705 Order placed with **Masala Cafe 68** \u2014 total \u20b9433. Order ID `8b78e81e`, status **PLACED**, estimated delivery in about 43 min. Ask me \"where's my order?\" anytime.",
             "tools": [
               "place_order"
             ],
@@ -4693,7 +4657,7 @@
         "bonus": true,
         "text": null,
         "turns": 1,
-        "latency_ms": 433.8,
+        "latency_ms": 503.2,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4737,7 +4701,7 @@
         "bonus": true,
         "text": null,
         "turns": 1,
-        "latency_ms": 440.1,
+        "latency_ms": 440.5,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4784,7 +4748,7 @@
         "bonus": true,
         "text": null,
         "turns": 12,
-        "latency_ms": 987.0,
+        "latency_ms": 1023.0,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4949,7 +4913,7 @@
         "bonus": true,
         "text": null,
         "turns": 2,
-        "latency_ms": 333.4,
+        "latency_ms": 378.9,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -4987,7 +4951,7 @@
           },
           {
             "user": "start a group order from the first one",
-            "assistant": "Group order started at **Spice Kitchen 15**. Share this link \u2014 friends add their own items, each checked against their own diet and allergies:\nhttp://localhost:5173/group/9SFth1jpe21Viel4\n\nThe link works for 3 hours. Say \"who added what?\" anytime, and \"check out the group order\" when everyone's done.",
+            "assistant": "Group order started at **Spice Kitchen 15**. Share this link \u2014 friends add their own items, each checked against their own diet and allergies:\nhttp://localhost:5173/group/lm-KAVm2a0PaYM3R\n\nThe link works for 3 hours. Say \"who added what?\" anytime, and \"check out the group order\" when everyone's done.",
             "tools": [
               "search_restaurants",
               "create_group_order"
@@ -4998,6 +4962,6 @@
       }
     ]
   },
-  "server_time_at_start": "2026-12-23T15:07:09.861192+05:30",
+  "server_time_at_start": "2026-12-24T11:29:43.452101+05:30",
   "audit_rows_lost_during_run": 0
 }
