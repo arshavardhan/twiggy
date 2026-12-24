@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Bike, Radio, Receipt } from "lucide-react";
-import { api, ApiError, inr, restaurantTitle, orderEvents } from "../api/client";
+import { api, ApiError, inr, restaurantTitle } from "../api/client";
 import type { Order } from "../api/types";
 import { StatusTimeline } from "../components/Cards";
 import { Badge, Button } from "../components/ui";
+import { useLiveOrder } from "../hooks/useLiveOrder";
 
 const tone = (s: string) => (s === "DELIVERED" ? "leaf" : s === "CANCELLED" ? "chili" : "saffron") as "leaf" | "chili" | "saffron";
 
@@ -42,30 +43,14 @@ export function OrderDetail() {
   const { id = "" } = useParams();
   const [o, setO] = useState<Order | null>(null);
   const [error, setError] = useState("");
-  const [live, setLive] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { order: liveOrder, live } = useLiveOrder(id);
 
   useEffect(() => {
-    const ctl = new AbortController();
     // never let the initial fetch overwrite a newer live update
     api.order(id).then((x) => setO((prev) => prev ?? x)).catch((e) => setError(e instanceof ApiError ? e.message : "Not found"));
-    (async () => {
-      // the server ends each stream after a few minutes (serverless limit); reconnect until the order is final
-      let final = false;
-      for (let attempt = 0; attempt < 30 && !final && !ctl.signal.aborted; attempt++) {
-        try {
-          setLive(true);
-          for await (const ev of orderEvents(id, ctl.signal)) {
-            setO(ev);
-            final = ev.status === "DELIVERED" || ev.status === "CANCELLED";
-          }
-        } catch { /* network drop: retry below */ }
-        if (!final && !ctl.signal.aborted) await new Promise((r) => setTimeout(r, 1500));
-      }
-      setLive(false);
-    })();
-    return () => ctl.abort();
   }, [id]);
+  useEffect(() => { if (liveOrder) setO(liveOrder); }, [liveOrder]);
 
   async function cancel() {
     setBusy(true);

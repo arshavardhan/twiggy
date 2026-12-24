@@ -1,7 +1,8 @@
-import { Bike, CheckCircle2, Circle, Clock, ShieldCheck, XCircle } from "lucide-react";
+import { Bike, CheckCircle2, Circle, Clock, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { byRestaurant, inr, restaurantTitle } from "../api/client";
 import type { Option, Order, Preview } from "../api/types";
 import { Button, DietBadge, Spice } from "./ui";
+import { FINAL, useLiveOrder } from "../hooks/useLiveOrder";
 
 export function OptionsCard({ options, onPick, disabled }: { options: Option[]; onPick: (i: number) => void; disabled?: boolean }) {
   return (
@@ -80,11 +81,24 @@ export function StatusTimeline({ order }: { order: Order }) {
   );
 }
 
-export function OrderCard({ o }: { o: Order }) {
+/** Order status in the chat. With `live`, it follows the order over SSE until it is delivered or cancelled. */
+export function OrderCard({ o, live = false, onUpdate }: { o: Order; live?: boolean; onUpdate?: (o: Order) => void }) {
+  const { order, live: streaming } = useLiveOrder(o.order_id, live && !FINAL.has(o.status), onUpdate);
+  const cur = order ?? o;
   return (
     <div className="mt-2 rounded-2xl border border-line bg-paper p-4" data-testid="order-card">
-      <div className="mb-3 flex items-center justify-between text-sm"><span className="font-semibold">{restaurantTitle(o)}</span><span className="text-ink-soft">#{o.order_id.slice(0, 8)} · {inr(o.total)}</span></div>
-      <StatusTimeline order={o} />
+      <div className="mb-3 flex items-center justify-between gap-2 text-sm">
+        <span className="font-semibold">{restaurantTitle(cur)}</span>
+        <span className="flex items-center gap-2 text-ink-soft">
+          {streaming && !FINAL.has(cur.status) && <span className="inline-flex items-center gap-1 text-xs text-leaf" data-testid="live-badge"><Radio size={12} aria-hidden />Live</span>}
+          #{cur.order_id.slice(0, 8)} · {inr(cur.total)}
+        </span>
+      </div>
+      <StatusTimeline order={cur} />
+      {!FINAL.has(cur.status) && cur.estimated_delivery_at && (
+        <div className="mt-3 flex items-center gap-1 text-xs text-ink-soft"><Bike size={12} aria-hidden />
+          Arriving around {new Date(cur.estimated_delivery_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+      )}
     </div>
   );
 }

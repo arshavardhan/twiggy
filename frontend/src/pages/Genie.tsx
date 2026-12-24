@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Cloud, CloudRain, Headphones, MessageSquarePlus, Mic, MicOff, SendHorizonal, Snowflake, Sparkles, Sun,
   Volume2, VolumeX } from "lucide-react";
 import { api, ApiError, chatStream, inr, restaurantTitle } from "../api/client";
-import type { Cart, ChatMessage, Suggestions, TraceStep } from "../api/types";
+import type { Cart, ChatMessage, Order, Suggestions, TraceStep } from "../api/types";
 import { CartPanel } from "../components/CartPanel";
 import { OptionsCard, OrderCard, PreviewCard } from "../components/Cards";
 import { AnswerPopup } from "../components/AnswerPopup";
@@ -10,6 +10,7 @@ import { GroupCard } from "../components/GroupCard";
 import { useToast } from "../components/Toast";
 import { isBlocked, ToolTrace } from "../components/ToolTrace";
 import { useVoice } from "../hooks/useVoice";
+import { STATUS_TEXT } from "../hooks/useLiveOrder";
 import { Dots, Md } from "../components/ui";
 
 const CART_TOOLS = new Set(["add_to_cart", "remove_from_cart", "view_cart", "preview_order", "place_order"]);
@@ -70,15 +71,16 @@ export default function Genie() {
   }, [refreshCart]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" }); }, [messages]);
 
-  const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
-    setMessages((ms) => ms.map((m, i) => (i === ms.length - 1 ? fn(m) : m)));
-
   async function send(text: string) {
     const t = text.trim();
     if (!t || busy) return;
     setInput(""); setBusy(true);
+    // patch this turn's reply by id: other messages (e.g. live order updates) may be appended while it streams
+    const replyId = nid();
+    const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
+      setMessages((ms) => ms.map((m) => (m.id === replyId ? fn(m) : m)));
     setMessages((ms) => [...ms, { id: nid(), role: "user", content: t, trace: [], cards: [] },
-      { id: nid(), role: "assistant", content: "", trace: [], cards: [], streaming: true }]);
+      { id: replyId, role: "assistant", content: "", trace: [], cards: [], streaming: true }]);
     try {
     for await (const ev of chatStream(t, conversationId)) {
       if (ev.type === "conversation") setConversationId(ev.conversation_id);
@@ -150,6 +152,18 @@ export default function Genie() {
   }
 
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+  // G3: the newest order card in the chat follows the order live; each status change is posted into the chat
+  const liveOrderId = [...messages].reverse().flatMap((m) => [...m.cards].reverse())
+    .find((c) => c.type === "order")?.data?.order_id as string | undefined;
+  const announced = useRef<Record<string, string>>({});
+  const onOrderUpdate = useCallback((o: Order) => {
+    const prev = announced.current[o.order_id];
+    announced.current[o.order_id] = o.status;
+    if (!prev || prev === o.status) return;          // first report = the status already shown on the card
+    const text = `Update: your order from **${restaurantTitle(o)}** ${STATUS_TEXT[o.status] ?? `is ${o.status}`}`;
+    setMessages((ms) => [...ms, { id: nid(), role: "assistant", content: text, trace: [], cards: [] }]);
+    toast(o.status === "CANCELLED" ? "warning" : "success", "Order update", `${restaurantTitle(o)} · ${o.status.replace(/_/g, " ").toLowerCase()}`);
+  }, [toast]);
   const lastPreview = [...messages].reverse().flatMap((m) => [...m.cards].reverse())
     .find((c) => c.type === "preview")?.data ?? null;
   const popupKey = `${awaiting}:${lastPreview?.confirmation_id ?? ""}:${messages.length}`;
@@ -215,7 +229,7 @@ export default function Genie() {
                       onConfirm={() => send("Yes, place the order")} onHighValue={() => send(`confirm ₹${c.data.total}`)} />
                       : c.type === "group" ? <GroupCard key={i} g={c.data} disabled={busy}
                         onCheckout={() => send("check out the group order")} onRefresh={() => send("who added what?")} />
-                      : <OrderCard key={i} o={c.data} />)}
+                      : <OrderCard key={i} o={c.data} live={c.data.order_id === liveOrderId} onUpdate={onOrderUpdate} />)}
                 </div>
               )}
             </div>

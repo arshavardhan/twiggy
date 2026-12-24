@@ -125,7 +125,8 @@ flowchart LR
 ## Order lifecycle, ETA and fees
 
 - `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` (cancel only while PLACED or ACCEPTED). The simulator
-  derives each step from the order time, prep time and ETA, and updates are pushed over SSE.
+  derives each step from the order time, prep time and ETA, and updates are pushed over SSE (`/api/orders/{id}/events`) to
+  the Orders page and to the live order card in the Genie chat, which also posts each status change as a message.
 - **ETA** = the dish's prep time + travel time (haversine distance × 1.3 road factor at 20 km/h), as the dataset
   README specifies. Search applies max-ETA per dish.
 - **Fees** (the app's own; the dataset has none): delivery ₹25 + ₹6/km beyond 3 km, capped at ₹60, free above ₹499,

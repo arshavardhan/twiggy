@@ -53,7 +53,7 @@ curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
 | M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ All 40 intents |
 | G1 | Streaming replies with a readable tool-call trace | ✅ Done (plain-language steps for users; open the app with `?debug=1` to see MCP tool names and timings) |
 | G2 | Preference memory from past orders | ✅ Done ("order my usual", "same as last time", "what do I usually order?", also in Hinglish; re-checked against your current diet and allergies, then the normal preview and "yes") |
-| G3 | Live order tracking over SSE | ⚠️ Live on the order page; not pushed into the chat |
+| G3 | Live order tracking over SSE | ✅ Done (the order card in the chat updates live, and each status change is posted into the chat; also live on the order page) |
 | Bonus | Voice ordering (speech in and out, browser Web Speech API) | ✅ Done |
 | Bonus | Hinglish ("300 ke andar kuch teekha", "haan, order kar do") | ✅ Done |
 | Bonus | Group orders from a shared link; each friend's diet and allergies are checked | ✅ Done |
@@ -194,7 +194,7 @@ bill"). Add `?debug=1` to the URL to see MCP tool names and timings.
 - **Fees** (the dataset has none, so these are the app's own): delivery ₹25 + ₹6/km beyond 3 km, capped at ₹60,
   free above ₹499, per restaurant; platform fee ₹5 per order.
 - **Order status:** `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, driven by a simulator and pushed
-  over SSE.
+  over SSE: the order card in the chat updates live and Genie posts each change ("your order is out for delivery").
 
 ### Trade-offs
 
@@ -331,7 +331,7 @@ silently given ₹500.
 ## Tests
 
 ```powershell
-.\scripts\test.ps1      # backend (pytest, 199 tests) + frontend (vitest, 27 tests, then the production build)
+.\scripts\test.ps1      # backend (pytest, 199 tests) + frontend (vitest, 30 tests, then the production build)
 ```
 
 ---
