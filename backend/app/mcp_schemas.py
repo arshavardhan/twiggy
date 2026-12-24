@@ -288,6 +288,45 @@ class SuggestOut(BaseModel):
     result: SuggestResult | None = None
 
 
+class RememberedDish(BaseModel):
+    dish_id: str
+    name: str
+    price: int
+    diet: str
+    spice_level: int | None
+    restaurant_id: str
+    restaurant_name: str
+    times_ordered: int = Field(description="In how many of the user's past orders this dish appeared")
+    usual_quantity: int = Field(description="Quantity the user ordered last time")
+    last_ordered_at: str | None
+    eligible: bool = Field(description="Still allowed for the user's CURRENT diet and allergens")
+    ineligible_reasons: list[str]
+    open_now: bool
+    eta_minutes: int
+
+
+class LastOrder(BaseModel):
+    order_id: str
+    placed_at: str | None
+    total: int
+    items: list[RememberedDish]
+
+
+class PreferencesResult(BaseModel):
+    order_count: int = Field(description="Past orders considered (cancelled orders are ignored)")
+    applied_diet: str
+    applied_allergens: list[str]
+    favourites: list[RememberedDish] = Field(description="Most-ordered dishes first")
+    last_order: LastOrder | None
+    favourite_cuisines: list[str]
+
+
+class PreferencesOut(BaseModel):
+    ok: bool
+    error: ToolError | None = None
+    result: PreferencesResult | None = None
+
+
 class GroupLine(BaseModel):
     item_id: int
     participant_name: str

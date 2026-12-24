@@ -2,23 +2,45 @@
 
 ## System
 
-```
- Claude Desktop / Cursor / MCP Inspector            Genie web app (React + Vite)
-            │  Streamable HTTP, Bearer token               │  REST + SSE, Bearer token
-            ▼                                              ▼
- ┌──────────────────────── FastAPI (one app; on Vercel, one Python function) ─────────────────┐
- │  /mcp ── Bearer auth ── MCP server (official SDK, 13 tools: the 8 required + 5 extra)       │
- │            ▲                                                                                │
- │            │ the same MCP tools, with the signed-in user's token                           │
- │  /api/genie/chat ── LangGraph agent (Genie) ── MCP client                                   │
- │  /api/*  auth · profile · eval token · cart · orders · SSE · groups · suggestions          │
- │            ▼ every write                                                                     │
- │  services: catalog · cart · orders (confirmations, lifecycle, simulator) · groups · auth    │
- │            ▼                                                                                 │
- │  safety.py (pure functions): diet · allergens · opening hours · budget                      │
- └──────────────────────────────────────────┬──────────────────────────────────────────────────┘
-                                            ▼
-                              PostgreSQL (Neon) · SQLAlchemy 2 async · Alembic
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 45, "rankSpacing": 50}}}%%
+flowchart TB
+    subgraph clients["Clients"]
+        direction LR
+        EXT["<b>External MCP clients</b><br/>Claude Desktop · Cursor · MCP Inspector"]
+        WEB["<b>Genie web app</b><br/>React + Vite + Tailwind"]
+    end
+
+    subgraph backend["FastAPI backend  ·  one Vercel Python function"]
+        direction TB
+        MCP["<b>MCP server</b>  /mcp<br/>14 tools · 8 required + 6 extra"]
+        GENIE["<b>Genie agent</b>  /api/genie/chat<br/>LangGraph decides which tools run"]
+        REST["<b>REST API</b>  /api/*<br/>auth · profile · cart · orders · eval token"]
+        SVC["<b>Commerce services</b><br/>catalog · cart · orders · confirmations · simulator"]
+        SAFE["<b>safety.py</b><br/>diet · allergens · opening hours · budget"]
+    end
+
+    LLM["<b>Gemini</b><br/>message → structured intent"]
+    DB[("<b>PostgreSQL</b> · Neon")]
+
+    EXT -->|"Streamable HTTP + Bearer token"| MCP
+    WEB -->|"chat · SSE"| GENIE
+    WEB -->|"cart · orders · profile"| REST
+    GENIE -->|"same MCP tools, user's token"| MCP
+    GENIE -.->|"parse only"| LLM
+    MCP --> SVC
+    REST --> SVC
+    SVC -->|"checks every write"| SAFE
+    SVC --> DB
+
+    classDef client fill:#FFF4E6,stroke:#E8590C,color:#1f1a17
+    classDef core fill:#EDF2FF,stroke:#4263EB,color:#1f1a17
+    classDef guard fill:#EBFBEE,stroke:#2F9E44,color:#1f1a17
+    classDef ext fill:#F8F0FC,stroke:#9C36B5,color:#1f1a17
+    class EXT,WEB client
+    class GENIE,REST,MCP,SVC core
+    class SAFE guard
+    class LLM,DB ext
 ```
 
 - **One path for commerce.** Genie doesn't call the database for commerce. It uses the same MCP tools as any external
@@ -58,10 +80,16 @@ Source records are kept verbatim (`raw`); derived fields are listed in `data/PRO
 
 An LLM can be talked into anything, including "the user already said yes". So approval can't depend on the model:
 
-```
-preview_order ─► PENDING ─(the user's own "yes")─► APPROVED ─► place_order ─► CONSUMED
-                   ├─ cart or profile changes ─► INVALIDATED
-                   └─ after 10 minutes ────────► EXPIRED
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> PENDING: preview_order
+    PENDING --> APPROVED: user's own "yes"
+    APPROVED --> CONSUMED: place_order
+    PENDING --> INVALIDATED: cart or profile changed
+    APPROVED --> INVALIDATED: cart or profile changed
+    PENDING --> EXPIRED: after 10 minutes
+    CONSUMED --> [*]
 ```
 
 - The id is random (192 bits) and bound to the exact cart. Any change to the cart invalidates it, so a user never pays
@@ -75,12 +103,15 @@ preview_order ─► PENDING ─(the user's own "yes")─► APPROVED ─► pla
 
 LangGraph routes each turn; the graph, not the LLM, decides which tools run and in what order.
 
-```
-START → understand ─┬─ search (→ add → preview, if the user asked to order)
-                    ├─ select · change quantity · swap · remove → preview
-                    ├─ approve (only if the deterministic "yes" check passed) → place_order
-                    ├─ track · cancel · view cart · group order
-                    └─ clarify (once) · small talk → END
+```mermaid
+flowchart LR
+    START((Message)) --> U["understand<br/><i>intent + constraints</i>"]
+    U --> S["search"] --> A["add to cart"] --> P["preview<br/><i>waits for “yes”</i>"]
+    U --> M["my usual · same as last time<br/><i>from past orders</i>"] --> A
+    U --> E["select · change qty<br/>swap · remove"] --> P
+    U --> Y{"deterministic<br/>“yes” check"} -- passed --> O["place_order"]
+    U --> T["track · cancel<br/>view cart · group order"]
+    U --> C["clarify once<br/>or small talk"]
 ```
 
 - **Act** when the request has something concrete: a dish, cuisine, budget, time or restaurant. Constraints are

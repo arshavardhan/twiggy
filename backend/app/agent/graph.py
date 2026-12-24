@@ -266,6 +266,8 @@ async def understand(state: GenieState, config: RunnableConfig) -> GenieState:
                                "group_status", "group_checkout") and \
                     intent.action in ("smalltalk", "search"):
                 intent.action = heur.action
+            if heur.action == "usual":            # "my usual" / "same as last time" is matched deterministically
+                intent = heur
         except Exception as e:  # provider/parse failure -> rules
             from app.agent import llm as llm_mod
             rt["usage"].errors.append(f"llm_intent_failed: {type(e).__name__}: {str(e)[:160]}")
@@ -285,7 +287,7 @@ def route(state: GenieState) -> str:
             "decline": "decline", "track": "track", "cancel_order": "cancel", "view_cart": "view_cart",
             "clear_cart": "clear_cart", "accept_over_budget": "accept_pending",
             "group_start": "group", "group_status": "group", "group_checkout": "group",
-            "approval_unclear": "approval_unclear"}.get(a, "smalltalk")
+            "approval_unclear": "approval_unclear", "usual": "usual"}.get(a, "smalltalk")
 
 
 async def search(state: GenieState, config: RunnableConfig) -> GenieState:
@@ -964,6 +966,83 @@ async def group(state: GenieState, config: RunnableConfig) -> GenieState:
     return state
 
 
+def _not_orderable(d: dict) -> str | None:
+    if not d.get("eligible"):
+        return "; ".join(d.get("ineligible_reasons") or []) or "it no longer fits your diet or allergies"
+    if not d.get("open_now"):
+        return f"{d['restaurant_name']} is closed right now"
+    return None
+
+
+async def usual(state: GenieState, config: RunnableConfig) -> GenieState:
+    """G2 preference memory: 'my usual', 'same as last time', 'what do I usually order?'. Reads the user's own past
+    orders through the get_preferences MCP tool, then reorders through add_to_cart + preview_order, so every guardrail
+    and the confirmation step apply exactly as for any other order."""
+    rt = _rt(config)
+    kind = state["intent"].get("usual_kind") or "usual"
+    out = await rt["mcp"].call("get_preferences", {"limit": 5})
+    if not out.get("ok"):
+        state["reply"] = _err(out)[1]
+        return state
+    p = out["result"]
+    favs = p.get("favourites") or []
+    if not p.get("order_count") or not favs:
+        state["reply"] = T(state, "You haven't ordered with Twiggy yet, so I don't know your usual. "
+                                  "Tell me what you'd like, e.g. \"biryani under ₹300\".",
+                           "Aapne abhi tak Twiggy se order nahi kiya, isliye aapka usual pata nahi. "
+                           "Batayiye kya chahiye, jaise \"300 ke andar biryani\".")
+        return state
+
+    if kind == "info":
+        lines = []
+        for i, d in enumerate(favs[:3], 1):
+            why = _not_orderable(d)
+            lines.append(f"{i}. **{d['name']}** from {d['restaurant_name']} — ordered {d['times_ordered']}×"
+                         f" (usually {d['usual_quantity']})" + (f" · can't order now: {why}" if why else ""))
+        cuis = ", ".join(p.get("favourite_cuisines") or [])
+        state["reply"] = (T(state, "Here's what you usually order:", "Aap aksar ye order karte hain:") + "\n" +
+                          "\n".join(lines) + (f"\n\nFavourite cuisines: {cuis}." if cuis else "") + "\n\n" +
+                          T(state, "Say \"order my usual\" to get #1 again, or \"same as last time\" to repeat your "
+                                   "last order.",
+                            "\"mera usual\" boliye #1 ke liye, ya \"wahi jo pichli baar\" pichla order dobara."))
+        return state
+
+    if kind == "last":
+        picks = list((p.get("last_order") or {}).get("items") or [])
+        head = T(state, "Repeating your last order", "Aapka pichla order dobara")
+    else:
+        ok = [d for d in favs if not _not_orderable(d)]
+        picks = ok[:1] or favs[:1]
+        top = picks[0]
+        head = T(state, f"Your usual: **{top['name']}** from {top['restaurant_name']} "
+                        f"(ordered {top['times_ordered']}×)",
+                 f"Aapka usual: **{top['name']}** ({top['restaurant_name']}, {top['times_ordered']} baar order kiya)")
+        if top is not favs[0]:
+            head = T(state, f"Your top pick, {favs[0]['name']}, can't be ordered right now "
+                            f"({_not_orderable(favs[0])}), so here's your next favourite. ", "") + head
+    skipped = [(d["name"], _not_orderable(d)) for d in picks if _not_orderable(d)]
+    todo = [d for d in picks if not _not_orderable(d)]
+    notes = [T(state, f"{n} can't be ordered now: {why}.", f"{n} abhi order nahi ho sakta: {why}.") for n, why in skipped]
+    if not todo:
+        state["reply"] = head + ". " + " ".join(notes) + " " + T(
+            state, "Shall I find something similar instead?", "Kya main kuch milta-julta dhundhun?")
+        return state
+    prefix = head + "." + (" " + " ".join(notes) if notes else "")
+    if len(todo) == 1:          # one dish: the shared path handles budget questions and cart conflicts
+        return await _add_then_preview(state, rt, todo[0], int(todo[0].get("usual_quantity") or 1), prefix)
+    failed = []
+    for d in todo:
+        res = await _add(state, rt, d["dish_id"], int(d.get("usual_quantity") or 1))
+        if not res.get("ok"):
+            failed.append(f"{d['name']}: {_err(res)[1]}")
+    if failed:
+        prefix += " " + T(state, "Not added — ", "Nahi joda — ") + "; ".join(failed) + "."
+    if not state.get("cart_items"):
+        state["reply"] = prefix
+        return state
+    return await _preview(state, rt, prefix)
+
+
 async def smalltalk(state: GenieState, config: RunnableConfig) -> GenieState:
     state["reply"] = ("I'm Genie — I can find food that fits your diet, allergies, budget and delivery time, build "
                       "your cart and place the order once you confirm. Try: \"something spicy under ₹300 in 30 "
@@ -978,6 +1057,7 @@ def build_graph():
                      ("remove", remove), ("approve", approve), ("decline", decline), ("track", track),
                      ("cancel", cancel), ("view_cart", view_cart), ("clear_cart", clear_cart),
                      ("accept_pending", accept_pending), ("approval_unclear", approval_unclear), ("group", group),
+                     ("usual", usual),
                      ("smalltalk", smalltalk)]:
         g.add_node(name, fn)
         g.add_edge(name, END)

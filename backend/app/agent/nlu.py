@@ -17,7 +17,7 @@ from app.safety import ALLERGEN_SYNONYMS, normalize_allergens
 
 Action = Literal["search", "select", "set_quantity", "change_quantity", "swap", "remove", "approve", "decline",
                  "track", "cancel_order", "view_cart", "clear_cart", "clarify_answer", "accept_over_budget",
-                 "group_start", "group_status", "group_checkout",
+                 "group_start", "group_status", "group_checkout", "usual",
                  "smalltalk"]
 
 
@@ -39,6 +39,9 @@ class TurnIntent(BaseModel):
     restaurant: str | None = Field(default=None, description="Restaurant name the user prefers")
     city: str | None = None
     cheaper: bool = False
+    usual_kind: Literal["usual", "last", "info"] | None = Field(
+        default=None, description="For action 'usual': 'usual' = my favourite dish, 'last' = repeat my last order, "
+                                  "'info' = just tell me what I usually order")
 
 
 NUM_WORDS = {"one": 1, "a": 1, "an": 1, "single": 1, "two": 2, "couple": 2, "double": 2, "three": 3, "four": 4,
@@ -201,6 +204,31 @@ def hinglish_normalize(t: str) -> str:
     return re.sub(r"\s+", " ", out)
 
 
+USUAL_INFO = re.compile(r"\bwhat (did|do|have) i (usually |always |last |normally )?(order|get|have|had|ordered)\b|"
+                        r"\bwhat'?s my usual\b|\bwhat is my usual\b|\bmy (order )?history\b|"
+                        r"\bmaine (pichli baar |last time )?kya (order|mangaya|manga)", re.I)
+USUAL_LAST = re.compile(r"\bsame (as|thing as|order as) (last time|before|yesterday|my last order|last order)\b|"
+                        r"\b(repeat|reorder|re-order) (my |the )?(last |previous )?(order|meal)\b|\breorder\b|"
+                        r"\b(order|get) (it|that|the same|my last order) again\b|\bsame again\b|"
+                        r"\b(last|previous) order again\b|\bwahi\b.*\b(pichli|pichhli|last)\b|"
+                        r"\bpichli baar (wala|jaisa|wali)\b|\b(phir se|dobara)\b.*\b(order|mangwa|mangao|bhej)", re.I)
+USUAL_FAV = re.compile(r"\b(my|the) usual\b|\busual (order|one|stuff|dish)\b|"
+                       r"\bmy (favou?rite|regular|go-to)( order| dish| meal)?\b|\bwhat i (usually|always) (order|get|have)\b|"
+                       r"\bhamesha (wala|jaisa)\b", re.I)
+
+
+def usual_kind(text: str) -> str | None:
+    """'usual' (favourite dish), 'last' (repeat last order) or 'info' (just tell me), from the user's own words."""
+    t = " " + re.sub(r"\s+", " ", text.lower()) + " "
+    if USUAL_INFO.search(t):
+        return "info"
+    if USUAL_FAV.search(t):
+        return "usual"
+    if USUAL_LAST.search(t):
+        return "last"
+    return None
+
+
 def heuristic_intent(text: str, state: dict) -> TurnIntent:
     t = " " + re.sub(r"\s+", " ", hinglish_normalize(text.strip().lower())) + " "
     t = t.replace("₹", " rs ").replace("rs.", "rs ")
@@ -233,6 +261,9 @@ def heuristic_intent(text: str, state: dict) -> TurnIntent:
         return TurnIntent(action="view_cart")
     if re.search(r"\b(clear|empty)\b.*\bcart\b", t):
         return TurnIntent(action="clear_cart")
+    kind = usual_kind(text)
+    if kind:
+        return TurnIntent(action="usual", usual_kind=kind, order_now=kind != "info")
 
     spice = None
     if re.search(r"\b(less|not so|not too|lower)\s+spic|\bless\s+hot\b|\bmilder\b", t):
@@ -390,6 +421,8 @@ Users may write Hinglish (Hindi in Roman script mixed with English): "300 ke and
 "aur ek" = one more, "mera order kahan hai" = track, "chahiye"/"bhejo" = order.
 Group orders: "start a group order (from X)" -> group_start (restaurant = X); "who added what" -> group_status;
 "check out the group order" -> group_checkout.
+Preference memory: "my usual"/"my favourite" -> usual (usual_kind usual); "same as last time"/"repeat my last order"/
+"wahi jo pichli baar" -> usual (usual_kind last); "what do I usually order?" -> usual (usual_kind info).
 "order 10 biryanis for the office" is ONE order with quantity 10 (not a group order); "biryani for two" = quantity 2.
 Allergens: use the menu data's names: peanut, tree_nut, dairy, gluten, egg, soy, shellfish (and fish). Spice is
 0-5 in the data: "spicy" -> spicy, "very/extra spicy" -> very_spicy, "mild/not spicy" -> mild.

@@ -20,6 +20,7 @@ export function debugTrace(): boolean {
 const DONE: Record<string, (n: number) => string> = {
   search_restaurants: () => "searched restaurants",
   suggest_dishes: () => "picked ideas for you",
+  get_preferences: () => "remembered your past orders",
   get_menu: (n) => (n > 1 ? `checked ${n} menus` : "checked the menu"),
   add_to_cart: () => "checked your diet, allergies & budget",
   remove_from_cart: () => "updated your cart",
@@ -33,7 +34,7 @@ const DONE: Record<string, (n: number) => string> = {
   checkout_group_order: () => "checked out the group order",
 };
 const RUNNING: Record<string, string> = {
-  search_restaurants: "Finding restaurants", suggest_dishes: "Finding ideas", get_menu: "Checking menus",
+  search_restaurants: "Finding restaurants", suggest_dishes: "Finding ideas", get_preferences: "Remembering your usual", get_menu: "Checking menus",
   add_to_cart: "Checking diet, allergies & budget", remove_from_cart: "Updating your cart", view_cart: "Opening your cart",
   preview_order: "Preparing your bill", place_order: "Placing your order", track_order: "Checking your order",
   cancel_order: "Cancelling", create_group_order: "Creating the group order", group_order_status: "Checking the group order",

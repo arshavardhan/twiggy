@@ -16,6 +16,7 @@ from app.config import get_settings
 TOOL_LABELS = {
     "search_restaurants": "Searching restaurants",
     "suggest_dishes": "Checking time of day & weather",
+    "get_preferences": "Remembering your past orders",
     "create_group_order": "Creating group order link",
     "group_order_status": "Reading group order",
     "checkout_group_order": "Checking out group order (per-person safety checks)",
@@ -44,6 +45,10 @@ def summarize(tool: str, out: dict) -> str:
         w = r.get("weather") or {}
         wtxt = f", {w.get('condition')} {w.get('temperature_c')}°C" if w else ", weather unavailable"
         return f"{r.get('time_label')}{wtxt} · {len(r.get('suggestions', []))} idea(s)"
+    if tool == "get_preferences":
+        favs = r.get("favourites") or []
+        top = f" · usual: {favs[0]['name']}" if favs else ""
+        return f"{r.get('order_count', 0)} past order(s){top}"
     if tool in ("create_group_order", "group_order_status"):
         return f"{r.get('restaurant', {}).get('name')}: {r.get('item_count', 0)} item(s) from " \
                f"{len(r.get('participants', []))} people · {r.get('status')}"

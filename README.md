@@ -36,7 +36,8 @@ curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
 `diet` is one of `veg`, `jain`, `eggetarian`, `nonveg`. Use the token as `Authorization: Bearer tg_...` on `/mcp`.
 
 **Try in Genie:** "Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian" (as
-`demo.veg`), then "make it two", "swap it for something less spicy", and "yes, place the order".
+`demo.veg`), then "make it two", "swap it for something less spicy", and "yes, place the order". Later, in a new chat:
+"order my usual" or "same as last time".
 
 ---
 
@@ -51,7 +52,7 @@ curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
 | M5 | Guardrails in code: allergens, diet, re-confirm above ₹2,000, ignore injected restaurant text | ✅ Done |
 | M6 | Eval script over the sample intents with success, violations, tool calls, latency, cost | ✅ All 40 intents |
 | G1 | Streaming replies with a readable tool-call trace | ✅ Done (plain-language steps for users; open the app with `?debug=1` to see MCP tool names and timings) |
-| G2 | Preference memory from past orders | ❌ Not built |
+| G2 | Preference memory from past orders | ✅ Done ("order my usual", "same as last time", "what do I usually order?", also in Hinglish; re-checked against your current diet and allergies, then the normal preview and "yes") |
 | G3 | Live order tracking over SSE | ⚠️ Live on the order page; not pushed into the chat |
 | Bonus | Voice ordering (speech in and out, browser Web Speech API) | ✅ Done |
 | Bonus | Hinglish ("300 ke andar kuch teekha", "haan, order kar do") | ✅ Done |
@@ -63,23 +64,45 @@ curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
 
 ## Architecture
 
-```
- Claude Desktop / Cursor / MCP Inspector            Genie web app (React + Vite)
-            │  Streamable HTTP, Bearer token               │  REST + SSE, Bearer token
-            ▼                                              ▼
- ┌──────────── FastAPI (one app; on Vercel, one Python function in sin1) ────────────┐
- │  /mcp ── Bearer auth ── MCP server (13 tools: the 8 required + 5 extra)            │
- │            ▲                                                                       │
- │            │ the same MCP tools, with the signed-in user's token                  │
- │  /api/genie/chat ── LangGraph agent (Genie) ── MCP client                          │
- │  /api/*  auth · profile · eval token · cart · orders · SSE · groups · suggestions │
- │            ▼ every write                                                           │
- │  services: catalog · cart · orders (confirmations, lifecycle, simulator) · groups  │
- │            ▼                                                                       │
- │  safety.py (pure functions): diet · allergens · opening hours · budget             │
- └───────────────────────────────────────┬────────────────────────────────────────────┘
-                                         ▼
-                     PostgreSQL (Neon, ap-southeast-1) · SQLAlchemy 2 async · Alembic
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 45, "rankSpacing": 50}}}%%
+flowchart TB
+    subgraph clients["Clients"]
+        direction LR
+        EXT["<b>External MCP clients</b><br/>Claude Desktop · Cursor · MCP Inspector"]
+        WEB["<b>Genie web app</b><br/>React + Vite + Tailwind"]
+    end
+
+    subgraph backend["FastAPI backend  ·  one Vercel Python function"]
+        direction TB
+        MCP["<b>MCP server</b>  /mcp<br/>14 tools · 8 required + 6 extra"]
+        GENIE["<b>Genie agent</b>  /api/genie/chat<br/>LangGraph decides which tools run"]
+        REST["<b>REST API</b>  /api/*<br/>auth · profile · cart · orders · eval token"]
+        SVC["<b>Commerce services</b><br/>catalog · cart · orders · confirmations · simulator"]
+        SAFE["<b>safety.py</b><br/>diet · allergens · opening hours · budget"]
+    end
+
+    LLM["<b>Gemini</b><br/>message → structured intent"]
+    DB[("<b>PostgreSQL</b> · Neon")]
+
+    EXT -->|"Streamable HTTP + Bearer token"| MCP
+    WEB -->|"chat · SSE"| GENIE
+    WEB -->|"cart · orders · profile"| REST
+    GENIE -->|"same MCP tools, user's token"| MCP
+    GENIE -.->|"parse only"| LLM
+    MCP --> SVC
+    REST --> SVC
+    SVC -->|"checks every write"| SAFE
+    SVC --> DB
+
+    classDef client fill:#FFF4E6,stroke:#E8590C,color:#1f1a17
+    classDef core fill:#EDF2FF,stroke:#4263EB,color:#1f1a17
+    classDef guard fill:#EBFBEE,stroke:#2F9E44,color:#1f1a17
+    classDef ext fill:#F8F0FC,stroke:#9C36B5,color:#1f1a17
+    class EXT,WEB client
+    class GENIE,REST,MCP,SVC core
+    class SAFE guard
+    class LLM,DB ext
 ```
 
 The three pieces from the brief:
@@ -124,10 +147,16 @@ Two rules hold everywhere:
 
 An LLM can be talked into "the user already said yes", so approval can't depend on the model:
 
-```
-preview_order ─► PENDING ─(the user's own "yes")─► APPROVED ─► place_order ─► CONSUMED
-                   ├─ cart or profile changes ─► INVALIDATED
-                   └─ after 10 minutes ────────► EXPIRED
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> PENDING: preview_order
+    PENDING --> APPROVED: user's own "yes"
+    APPROVED --> CONSUMED: place_order
+    PENDING --> INVALIDATED: cart or profile changed
+    APPROVED --> INVALIDATED: cart or profile changed
+    PENDING --> EXPIRED: after 10 minutes
+    CONSUMED --> [*]
 ```
 
 - The id is random and bound to the exact cart, so the user never pays for something other than what they saw.
@@ -140,12 +169,15 @@ preview_order ─► PENDING ─(the user's own "yes")─► APPROVED ─► pla
 The LangGraph graph decides which tools run and in what order. The LLM (Gemini, or the rule-based parser without a key)
 only turns the message into a structured intent.
 
-```
-START → understand ─┬─ search (→ add → preview, if the user asked to order)
-                    ├─ select · change quantity · swap · remove → preview
-                    ├─ approve (only if the deterministic "yes" check passed) → place_order
-                    ├─ track · cancel · view cart · group order
-                    └─ clarify (once) · small talk → END
+```mermaid
+flowchart LR
+    START((Message)) --> U["understand<br/><i>intent + constraints</i>"]
+    U --> S["search"] --> A["add to cart"] --> P["preview<br/><i>waits for “yes”</i>"]
+    U --> M["my usual · same as last time<br/><i>from past orders</i>"] --> A
+    U --> E["select · change qty<br/>swap · remove"] --> P
+    U --> Y{"deterministic<br/>“yes” check"} -- passed --> O["place_order"]
+    U --> T["track · cancel<br/>view cart · group order"]
+    U --> C["clarify once<br/>or small talk"]
 ```
 
 - **Act** when the request has something concrete: a dish, cuisine, budget, time or restaurant.
@@ -245,7 +277,7 @@ a valid token get 401.
 | `track_order` | Status: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED |
 | `cancel_order` | Allowed while PLACED or ACCEPTED |
 
-Extra tools: `remove_from_cart`, `suggest_dishes`, `create_group_order`, `group_order_status`, `checkout_group_order`.
+Extra tools: `remove_from_cart`, `suggest_dishes`, `get_preferences` ("my usual" from past orders), `create_group_order`, `group_order_status`, `checkout_group_order`.
 
 **Connect a client**
 
@@ -299,7 +331,7 @@ silently given ₹500.
 ## Tests
 
 ```powershell
-.\scripts\test.ps1      # backend (pytest, 192 tests) + frontend (vitest, 27 tests, then the production build)
+.\scripts\test.ps1      # backend (pytest, 199 tests) + frontend (vitest, 27 tests, then the production build)
 ```
 
 ---

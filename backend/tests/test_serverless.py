@@ -66,7 +66,7 @@ def test_database_url_aliases(monkeypatch):
 async def test_stateless_mcp_full_flow_with_public_host(sls, shttp):
     tok = make_token(shttp, diet="nonveg", budget=5000)
     async with mcp_client(sls, tok) as c:
-        assert len((await c.list_tools()).tools) == 13
+        assert len((await c.list_tools()).tools) == 14
         await fill_cart(c)
         cid = (await call(c, "preview_order"))["result"]["confirmation_id"]
         o = await call(c, "place_order", {"confirmation_id": cid})   # no elicitation possible -> client approval
