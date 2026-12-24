@@ -59,6 +59,24 @@ export function ToolTrace({ steps, awaitingApproval }: { steps: TraceStep[]; awa
   const failed = steps.filter((s) => s.status === "error" && !isBlocked(s)).length;
   const head = running ? `${RUNNING[running.tool] ?? running.label}…`
     : debug ? `${steps.length} MCP tool call${steps.length > 1 ? "s" : ""}` : summary(steps) || "Checked";
+  const status = (
+    <>
+      {running ? <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden />
+        : <ShieldCheck size={14} className="shrink-0 text-leaf" aria-hidden />}
+      <span className="min-w-0">{head}
+        {blocked.length > 0 && <span className="text-turmeric"> · {blocked.length === 1 ? "skipped 1 dish that wasn't safe for you" : `skipped ${blocked.length} dishes that weren't safe for you`}</span>}
+        {failed > 0 && <span className="text-chili"> · something didn't work</span>}</span>
+      {awaitingApproval && <span className="ml-1 shrink-0 rounded-full bg-saffron-soft px-2 py-0.5 text-saffron-dark">Waiting for your OK</span>}
+    </>
+  );
+  // users see one plain status line; the step-by-step view (tool names, timings, raw results) is for ?debug=1
+  if (!debug) {
+    return (
+      <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-cream/60 px-3 py-2 text-xs text-ink-soft" data-testid="tool-trace">
+        {status}
+      </div>
+    );
+  }
   return (
     <div className="mb-2 rounded-xl border border-line bg-cream/60 text-xs" data-testid="tool-trace">
       <button onClick={() => setOpen(!open)} aria-expanded={open}

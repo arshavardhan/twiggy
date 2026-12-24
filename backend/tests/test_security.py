@@ -136,3 +136,29 @@ def test_login_is_rate_limited(http):
     assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]
     r = http.post("/api/auth/login", json={"email": email, "password": "correct-horse-1"})
     assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED"   # even the right password waits
+
+
+async def test_assistant_token_connects_mcp_and_survives_logout(server, http):
+    """Profile -> 'Connect an AI assistant': a separate token for Claude Desktop / Cursor / own code."""
+    from tests.test_mcp import call, mcp_client
+    session = make_token(http)
+    assert http.post("/api/auth/assistant-token").status_code == 401           # must be signed in
+    r = http.post("/api/auth/assistant-token", headers={"Authorization": f"Bearer {session}"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    conn = body["token"]
+    assert conn.startswith("tg_") and conn != session and body["mcp_url"] == "/mcp"
+    assert http.post("/api/auth/logout", headers={"Authorization": f"Bearer {session}"}).status_code == 200
+    assert http.get("/api/auth/me", headers={"Authorization": f"Bearer {session}"}).status_code == 401
+    me = http.get("/api/auth/me", headers={"Authorization": f"Bearer {conn}"})
+    assert me.status_code == 200                                                # same account, still connected
+    async with mcp_client(server, conn) as c:
+        res = await call(c, "view_cart")
+        assert res["ok"]
+
+
+def test_assistant_token_is_rate_limited(http):
+    tok = make_token(http)
+    codes = [http.post("/api/auth/assistant-token", headers={"Authorization": f"Bearer {tok}"}).status_code
+             for _ in range(7)]
+    assert codes[:5] == [200] * 5 and 429 in codes[5:]

@@ -50,6 +50,7 @@ export const api = {
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
   me: () => request<{ user: { id: string; email: string }; profile: Profile }>("/api/auth/me"),
   updateProfile: (p: Partial<Profile>) => request<Profile>("/api/profile", { method: "PUT", body: JSON.stringify(p) }),
+  assistantToken: () => request<{ token: string; expires_at: string; mcp_url: string }>("/api/auth/assistant-token", { method: "POST" }),
   cart: () => request<Cart>("/api/cart"),
   setQty: (dish_id: string, quantity: number) =>
     request<Cart>("/api/cart/items", { method: "POST", body: JSON.stringify({ dish_id, quantity, mode: "set" }) }),

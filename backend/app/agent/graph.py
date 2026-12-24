@@ -402,19 +402,19 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
     if res["count"] == 0:
         ex = res.get("excluded_counts", {})
         why = []
-        if ex.get("eta"):
-            why.append(f"{ex['eta']} too far for {c.get('max_eta_minutes')} min")
         if ex.get("closed"):
-            why.append(f"{ex['closed']} closed now")
+            why.append("some restaurants are closed right now")
+        if ex.get("eta"):
+            why.append(f"some are too far to arrive within {c.get('max_eta_minutes')} minutes")
         if ex.get("no_eligible_dish"):
-            why.append(f"{ex['no_eligible_dish']} with nothing matching your diet/allergens/budget/spice")
+            why.append("the rest have nothing that fits your diet, allergies and budget")
         state["candidates"] = []
         unverifiable = safety.untracked(res.get("applied_allergens"))
         notes = [n for n in notes if "instead" not in n and "closest" not in n]   # no alternatives to show
         what = f"\"{c['query']}\" or anything similar" if c.get("query") else "anything"
         state["reply"] = (" ".join(notes) + "\n\n" if notes else "") + \
             (f"I couldn't find {what} in {res.get('city')} that meets all your requirements"
-             + (f" ({'; '.join(why)})" if why else "") +
+             + (f": {', '.join(why)}" if why else "") +
              ". I won't relax your diet or allergy rules — would you like to raise the budget, allow "
              "more delivery time, or try another dish?")
         if unverifiable:
@@ -494,26 +494,28 @@ async def search(state: GenieState, config: RunnableConfig) -> GenieState:
         return state
     lines = [f"{i + 1}. **{d['name']}** — {fmt_inr(d['price'])} · {d['restaurant_name']} · ~{d['eta_minutes']} min"
              f" · {SPICE_NAMES.get(d['spice_level'], 'spice n/a')} · {d['diet']}" for i, d in enumerate(picked)]
-    applied = [f"diet: {res['applied_diet']}"]
+    diet_word = {"veg": "veg ", "jain": "Jain ", "eggetarian": "eggetarian "}.get(res["applied_diet"], "")
+    extras = []
     if res["applied_allergens"]:
-        applied.append("no " + ", ".join(a.replace("other:", "") for a in res["applied_allergens"]))
+        extras.append("without " + ", ".join(a.replace("other:", "").replace("_", " ") for a in res["applied_allergens"]))
     if budget:
-        applied.append(f"budget ≤ {fmt_inr(budget)}")
+        extras.append(f"under {fmt_inr(budget)}")
     if c.get("max_eta_minutes"):
-        applied.append(f"delivery ≤ {c['max_eta_minutes']} min")
+        extras.append(f"arriving within {c['max_eta_minutes']} min")
+    count = f"{len(picked)} {diet_word}options" if len(picked) > 1 else f"1 {diet_word}option"
     head = (" ".join(notes) + "\n" if notes else "") + \
-        (f"Here are {len(picked)} options" if len(picked) > 1 else "Here is 1 option") + f" ({'; '.join(applied)}):\n" + \
+        f"Here {'are' if len(picked) > 1 else 'is'} {count}" + (f" {', '.join(extras)}" if extras else "") + ":\n" + \
         "\n".join(lines)
     state.setdefault("cards", []).append({"type": "options", "data": picked})
     if c.get("order_now") and not guessed:
         state["auto_picked"] = picked[0]["dish_id"]
         return await _add_then_preview(state, rt, picked[0], qty, head + T(
-            state, "\n\nI've added option 1 to your cart — say \"option 2 instead\" to switch, or \"add option 2\" to "
-                   "add it too (dishes from different restaurants can go in one order).",
+            state, "\n\nI've added option 1 to your cart. Prefer another? Say \"option 2 instead\", or \"add option 2\" "
+                   "to have both.",
             "\n\nOption 1 cart mein daal diya — badalna ho to \"option 2 ki jagah\", saath mein chahiye to "
             "\"option 2 bhi add karo\" boliye."))
     state["auto_picked"] = None
-    ask = T(state, "Which one should I add? (e.g. \"add option 2\")", "Kaunsa add karun? (jaise \"option 2\")")
+    ask = T(state, "Which one would you like? Tap a card or say \"add option 2\".", "Kaunsa chahiye? Card dabaiye ya \"option 2\" boliye.")
     if c.get("order_now") and guessed:
         ask = T(state, "These aren't exactly what you asked for, so I haven't added anything. "
                        f"Want one of these{f' × {qty}' if qty > 1 else ''}? Say \"add option 1\" (or 2, 3).",
@@ -587,7 +589,7 @@ async def _suggestions(state: GenieState, rt: dict) -> GenieState | None:
     w = r.get("weather")
     wtxt = f" ({w['condition']}, {round(w['temperature_c'])}°C)" if w and w.get("temperature_c") is not None else ""
     state["reply"] = T(state, f"{r['headline']}{wtxt}. Here are some ideas:\n", f"{r['headline']}{wtxt}. Ye try kijiye:\n") \
-        + "\n".join(lines) + T(state, "\n\nWhich one should I add? (e.g. \"add option 2\")",
+        + "\n".join(lines) + T(state, "\n\nWhich one would you like? Tap a card or say \"add option 2\".",
                                "\n\nKaunsa add karoon? (jaise \"option 2\")")
     return state
 
@@ -943,8 +945,8 @@ async def group(state: GenieState, config: RunnableConfig) -> GenieState:
     if not rid and state.get("candidates"):
         rid, rname = state["candidates"][0]["restaurant_id"], state["candidates"][0]["restaurant_name"]
     if not rid:
-        state["reply"] = T(state, "Which restaurant should the group order from? Find one first (e.g. \"find biryani\"), "
-                                  "then say \"start a group order\" — or \"group order from <restaurant name>\".",
+        state["reply"] = T(state, "Which restaurant should the group order be from? Search for something first, like "
+                                  "\"find biryani\", then say \"start a group order\".",
                            "Kis restaurant se group order karein? Pehle dhoondhiye (jaise \"biryani dikhao\"), phir "
                            "\"group order shuru karo\" boliye.")
         return state

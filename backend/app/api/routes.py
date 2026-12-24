@@ -74,6 +74,22 @@ async def put_profile(body: ProfileIn, me: Principal = Depends(current), s: Asyn
     return profile_view(p)
 
 
+@router.post("/auth/assistant-token")
+async def assistant_token(request: Request, me: Principal = Depends(current),
+                          s: AsyncSession = Depends(get_session, scope="function")):
+    """A separate token for connecting an MCP client (Claude Desktop, Cursor, your own code) to this account.
+    It acts as this user only, survives logging out of the web app, and expires after 30 days."""
+    st = get_settings()
+    _limit(request, "assistant-token", st.assistant_token_rate_per_minute, "Too many connection tokens requested.",
+           key=str(me.user.id))
+    from datetime import timedelta
+
+    from app import clock
+    token = await auth_svc.issue_token(s, me.user, hours=st.assistant_token_ttl_hours)
+    expires = clock.now() + timedelta(hours=st.assistant_token_ttl_hours)
+    return {"token": token, "expires_at": expires.isoformat(), "mcp_url": "/mcp"}
+
+
 # ------------------------------------------------------------------ evaluation token (exact contract)
 _rate: dict[str, deque] = defaultdict(deque)
 

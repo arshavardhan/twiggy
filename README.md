@@ -59,6 +59,7 @@ curl -X POST https://twiggy-two-tau.vercel.app/api/eval/token \
 | Bonus | Group orders from a shared link; each friend's diet and allergies are checked | ✅ Done |
 | Bonus | Suggestions by time of day and weather (Open-Meteo) | ✅ Done |
 | Extra | One order from several restaurants (each delivers separately) | ✅ Done |
+| Extra | Connect any MCP assistant (Claude Desktop, Cursor, VS Code, Claude Code, Python) from the Profile page | ✅ Done |
 
 ---
 
@@ -279,14 +280,17 @@ a valid token get 401.
 
 Extra tools: `remove_from_cart`, `suggest_dishes`, `get_preferences` ("my usual" from past orders), `create_group_order`, `group_order_status`, `checkout_group_order`.
 
-**Connect a client**
+### Connect your AI assistant
 
-- **MCP Inspector:** `npx @modelcontextprotocol/inspector` → transport *Streamable HTTP*, URL `…/mcp`, header
-  `Authorization: Bearer tg_...`.
-- **Cursor** (`~/.cursor/mcp.json`):
-  `{"mcpServers":{"twiggy":{"url":"https://twiggy-two-tau.vercel.app/mcp","headers":{"Authorization":"Bearer tg_..."}}}}`
-- **Claude Desktop** (via `mcp-remote`):
-  `{"mcpServers":{"twiggy":{"command":"npx","args":["-y","mcp-remote","https://twiggy-two-tau.vercel.app/mcp","--header","Authorization:${AUTH}"],"env":{"AUTH":"Bearer tg_..."}}}}`
+Anyone can plug Twiggy into their assistant, like a plugin:
+
+1. Sign in on the live app → **Profile** → **Connect an AI assistant** → **Create connection token**.
+2. Copy the ready-made config for **Claude Desktop, Cursor, VS Code, Claude Code** or **Python**. Each one is already
+   filled in with your token (valid 30 days).
+3. Ask: "Order a veg dish under ₹300 from Twiggy." The assistant shows the preview and waits for your "yes".
+
+From your own code: [`examples/mcp_client.py`](examples/mcp_client.py) (`pip install "mcp==2.3.0"`, then
+`python examples/mcp_client.py`). Full guide, with every config: [docs/CONNECT.md](docs/CONNECT.md).
 
 ---
 
@@ -331,7 +335,7 @@ silently given ₹500.
 ## Tests
 
 ```powershell
-.\scripts\test.ps1      # backend (pytest, 199 tests) + frontend (vitest, 30 tests, then the production build)
+.\scripts\test.ps1      # backend (pytest, 201 tests) + frontend (vitest, 32 tests, then the production build)
 ```
 
 ---
@@ -347,7 +351,8 @@ frontend/src/      React app: chat with tool trace, cart panel, orders, profile,
 data/              official dataset (restaurants, dishes, intents.json) + PROVENANCE.md
 scripts/           setup, dev, test, eval, Neon setup/verify, smoke test (PowerShell)
 reports/           latest evaluation report
-docs/              deployment guide, implementation plan
+docs/              deployment guide, assistant connection guide, implementation plan
+examples/          mcp_client.py: order over MCP from your own code
 ```
 
 ---

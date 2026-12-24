@@ -17,9 +17,9 @@ describe("ToolTrace", () => {
     render(<ToolTrace steps={steps} />);
     const t = screen.getByTestId("tool-trace");
     expect(t).toHaveTextContent("Searched restaurants · checked 2 menus");
-    await userEvent.click(screen.getByRole("button"));
-    expect(t).toHaveTextContent("Tiffin Express 76: 9 eligible dish(es)");
-    expect(t).not.toHaveTextContent(/MCP|get_menu|812 ms/);
+    // one plain line: nothing to expand, no internals (tool names, timings, raw results)
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(t).not.toHaveTextContent(/MCP|get_menu|812 ms|eligible dish|matched/);
   });
 
   it("shows the running step while Genie works", () => {

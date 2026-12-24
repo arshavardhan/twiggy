@@ -4,6 +4,7 @@ import { api, ApiError } from "../api/client";
 import type { Diet } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Button, Field } from "../components/ui";
+import { ConnectAssistant } from "../components/ConnectAssistant";
 
 export const DIETS: [Diet, string][] = [["veg", "Vegetarian"], ["eggetarian", "Eggetarian"], ["jain", "Jain"], ["nonveg", "Non-vegetarian"]];
 // the allergens the menu data records (dishes.json), plus fish which is known from dish names ("Fish Fry")
@@ -66,6 +67,7 @@ export default function Profile() {
           {!["idle", "saving", "saved"].includes(state) && <span role="alert" className="text-sm text-chili">{state}</span>}
         </div>
       </form>
+      <ConnectAssistant />
     </div>
   );
 }

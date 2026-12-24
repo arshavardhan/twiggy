@@ -99,8 +99,10 @@ export default function Genie() {
         });
         if (ev.status === "error") {
           const step = { status: ev.status, error_code: ev.error_code } as TraceStep;
-          if (isBlocked(step)) toast("warning", "Blocked by a safety check", ev.summary);
-          else if (ev.error_code !== "OVER_BUDGET") toast("error", `${ev.label} didn't work`, ev.summary);
+          // plain words for users: drop the machine code ("ALLERGEN_PRESENT: contains peanut" -> "contains peanut")
+          const plain = (ev.summary ?? "").replace(/^[A-Z_]+:\s*/, "");
+          if (isBlocked(step)) toast("warning", "Skipped a dish that wasn't safe for you", plain);
+          else if (ev.error_code !== "OVER_BUDGET") toast("error", "Something didn't work", plain);
         }
         if (CART_TOOLS.has(ev.tool)) refreshCart();
       } else if (ev.type === "card") {

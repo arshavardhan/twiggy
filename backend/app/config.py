@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     # auth
     token_ttl_hours: int = 24 * 7
     eval_token_ttl_hours: int = 24
+    assistant_token_ttl_hours: int = 24 * 30    # connection tokens for Claude Desktop / Cursor / your own code
+    assistant_token_rate_per_minute: int = 5
     eval_token_enabled: bool = True          # brief F12: disable in production
     eval_token_rate_per_minute: int = 120
     login_rate_per_minute: int = 10           # per account (password guessing)

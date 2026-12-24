@@ -17,7 +17,7 @@ from tests.conftest import make_token
 
 TOOLS = {"search_restaurants", "get_menu", "add_to_cart", "remove_from_cart", "view_cart", "preview_order",
          "place_order", "track_order", "cancel_order", "suggest_dishes", "create_group_order", "group_order_status",
-         "checkout_group_order"}
+         "checkout_group_order", "get_preferences"}
 
 
 @contextlib.asynccontextmanager
