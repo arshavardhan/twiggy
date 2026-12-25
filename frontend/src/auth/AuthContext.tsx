@@ -8,6 +8,7 @@ interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (body: Record<string, unknown>) => Promise<void>;
+  demoLogin: (account: "veg" | "jain" | "nonveg") => Promise<void>;
   logout: () => Promise<void>;
   setProfile: (p: Profile) => void;
 }
@@ -30,6 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const r = await api.login(email, password);
     setToken(r.token); setUser(r.user); setProfile(r.profile);
   }, []);
+  const demoLogin = useCallback(async (account: "veg" | "jain" | "nonveg") => {
+    const r = await api.demoLogin(account);
+    setToken(r.token); setUser(r.user); setProfile(r.profile);
+  }, []);
   const signup = useCallback(async (body: Record<string, unknown>) => {
     const r = await api.signup(body);
     setToken(r.token); setUser(r.user); setProfile(r.profile);
@@ -39,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null); setUser(null); setProfile(null);
   }, []);
 
-  return <Ctx.Provider value={{ user, profile, loading, login, signup, logout, setProfile }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, profile, loading, login, signup, demoLogin, logout, setProfile }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth(): AuthState {

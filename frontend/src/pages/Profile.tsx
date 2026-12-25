@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check, CheckCircle2, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import type { Diet } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
@@ -26,10 +26,18 @@ export default function Profile() {
   }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: e.target.value }); setState("idle"); };
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <h1 className="mb-1 font-display text-2xl font-bold">Your food profile</h1>
-      <p className="mb-4 text-sm text-ink-soft">Genie and every connected assistant enforce these rules in the backend. Changing diet or allergies cancels any pending order preview.</p>
-      <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-paper p-5">
+    <div className="mx-auto max-w-6xl p-4 sm:p-6">
+      <div className="mb-5">
+        <h1 className="font-display text-2xl font-bold">Your food profile</h1>
+        <p className="text-sm text-ink-soft">Genie and every connected assistant apply these rules in the backend. Changing diet or allergies cancels any pending order preview.</p>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <form onSubmit={submit} className="space-y-5 rounded-3xl border border-line bg-paper p-5 shadow-sm sm:p-6">
+        <div className="flex items-center gap-3 border-b border-line pb-4">
+          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-leaf-soft text-leaf"><ShieldCheck size={20} aria-hidden /></span>
+          <div><h2 className="font-display text-lg font-bold">Food rules</h2>
+            <p className="text-xs text-ink-soft">Checked on every cart change, preview and order.</p></div>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name" value={f.name} onChange={set("name")} />
           <label className="block"><span className="mb-1 block text-sm font-medium text-ink-soft">City</span>
@@ -38,15 +46,22 @@ export default function Profile() {
         </div>
         <Field label="Address" value={f.address} onChange={set("address")} />
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block"><span className="mb-1 block text-sm font-medium text-ink-soft">Diet</span>
-            <select value={f.diet} onChange={set("diet")} className="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm">
-              {DIETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <Field label="Default budget per order (₹50 – ₹1,00,000)" type="number" min={50} max={100000} value={f.default_budget} onChange={set("default_budget")} />
         </div>
-        <fieldset><legend className="mb-1 text-sm font-medium text-ink-soft">Allergies</legend>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium text-ink-soft">Diet</legend>
+          <div role="radiogroup" aria-label="Diet" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {DIETS.map(([v, l]) => (
+              <button key={v} type="button" role="radio" aria-checked={f.diet === v} onClick={() => { setF({ ...f, diet: v }); setState("idle"); }}
+                className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${f.diet === v ? "border-ink bg-ink text-cream" : "border-line bg-paper hover:border-ink-soft/40"}`}>{l}</button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset><legend className="mb-1.5 text-sm font-medium text-ink-soft">Allergies <span className="font-normal">· never in your orders</span></legend>
           <div className="flex flex-wrap gap-2">{ALLERGENS.map(([v, l]) => (
-            <label key={v} className={`cursor-pointer rounded-full border px-3 py-1 text-xs ${allergens.includes(v) ? "border-saffron bg-saffron-soft text-saffron-dark" : "border-line"}`}>
-              <input type="checkbox" className="sr-only" checked={allergens.includes(v)} onChange={() => { setAllergens(allergens.includes(v) ? allergens.filter((a) => a !== v) : [...allergens, v]); setState("idle"); }} />{l}
+            <label key={v} className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm transition ${allergens.includes(v) ? "border-chili/40 bg-chili-soft font-medium text-chili" : "border-line bg-paper hover:border-ink-soft/40"}`}>
+              <input type="checkbox" className="sr-only" checked={allergens.includes(v)} onChange={() => { setAllergens(allergens.includes(v) ? allergens.filter((a) => a !== v) : [...allergens, v]); setState("idle"); }} />
+              {allergens.includes(v) && <Check size={14} aria-hidden />}{l}
             </label>))}
             {allergens.filter((a) => a.startsWith("other:")).map((a) => (
               <button key={a} type="button" onClick={() => { setAllergens(allergens.filter((x) => x !== a)); setState("idle"); }}
@@ -62,12 +77,13 @@ export default function Profile() {
         <label className="block"><span className="mb-1 block text-sm font-medium text-ink-soft">Other preferences</span>
           <textarea value={f.preferences} onChange={set("preferences")} rows={2} className="w-full rounded-xl border border-line px-3 py-2 text-sm" /></label>
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={state === "saving"}>{state === "saving" ? "Saving…" : "Save profile"}</Button>
+          <Button type="submit" className="px-6" disabled={state === "saving"}>{state === "saving" ? "Saving…" : "Save profile"}</Button>
           {state === "saved" && <span className="flex items-center gap-1 text-sm text-leaf"><CheckCircle2 size={16} aria-hidden />Saved</span>}
           {!["idle", "saving", "saved"].includes(state) && <span role="alert" className="text-sm text-chili">{state}</span>}
         </div>
       </form>
-      <ConnectAssistant />
+      <div className="lg:sticky lg:top-4"><ConnectAssistant /></div>
+      </div>
     </div>
   );
 }

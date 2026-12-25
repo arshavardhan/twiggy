@@ -76,8 +76,8 @@ export default function GroupPage() {
 
   const locked = !g.is_open;
   return (
-    <div className="mx-auto max-w-5xl p-4">
-      <header className="mb-4 flex flex-wrap items-center gap-3">
+    <div className="mx-auto max-w-5xl p-3 pb-24 sm:p-6 lg:pb-6">
+      <header className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl border border-line bg-paper p-4">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-saffron text-white"><Users size={20} aria-hidden /></span>
         <div className="min-w-0">
           <h1 className="font-display text-xl font-bold">{g.title}</h1>
@@ -98,15 +98,20 @@ export default function GroupPage() {
             <div className="rounded-2xl border border-line bg-paper p-4">
               <h2 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck size={16} className="text-leaf" aria-hidden />About you</h2>
               <p className="mb-3 text-xs text-ink-soft">Your items are checked against <strong>your</strong> diet and allergies, not the host's.</p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:max-w-sm">
                 <Field label="Your name" value={me.name} maxLength={40} onChange={(e) => setMe({ ...me, name: e.target.value })} />
-                <label className="block"><span className="mb-1 block text-sm font-medium text-ink-soft">Your diet</span>
-                  <select value={me.diet} onChange={(e) => setMe({ ...me, diet: e.target.value })} className="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm">
-                    {DIETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
               </div>
+              <fieldset className="mt-3"><legend className="mb-1 text-sm font-medium text-ink-soft">Your diet</legend>
+                <div role="radiogroup" aria-label="Your diet" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {DIETS.map(([v, l]) => (
+                    <button key={v} type="button" role="radio" aria-checked={me.diet === v} onClick={() => setMe({ ...me, diet: v })}
+                      className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${me.diet === v ? "border-ink bg-ink text-cream" : "border-line bg-paper hover:border-ink-soft/40"}`}>{l}</button>
+                  ))}
+                </div>
+              </fieldset>
               <fieldset className="mt-3"><legend className="mb-1 text-sm font-medium text-ink-soft">Your allergies</legend>
                 <div className="flex flex-wrap gap-2">{ALLERGENS.map(([v, l]) => (
-                  <label key={v} className={`cursor-pointer rounded-full border px-3 py-1 text-xs ${me.allergens.includes(v) ? "border-saffron bg-saffron-soft text-saffron-dark" : "border-line"}`}>
+                  <label key={v} className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm transition ${me.allergens.includes(v) ? "border-chili/40 bg-chili-soft font-medium text-chili" : "border-line bg-paper hover:border-ink-soft/40"}`}>
                     <input type="checkbox" className="sr-only" checked={me.allergens.includes(v)}
                       onChange={() => setMe({ ...me, allergens: me.allergens.includes(v) ? me.allergens.filter((a) => a !== v) : [...me.allergens, v] })} />{l}
                   </label>))}</div>
@@ -125,7 +130,7 @@ export default function GroupPage() {
               {!menu ? <p className="text-sm text-ink-soft">Loading menu…</p> : !visible.length ? <p className="text-sm text-ink-soft">Nothing on this menu fits your diet and allergies.</p> : (
                 <ul className="divide-y divide-line">
                   {visible.map((d) => (
-                    <li key={d.dish_id} className="flex flex-wrap items-center gap-3 py-2.5">
+                    <li key={d.dish_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-medium">{d.name}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
@@ -136,9 +141,9 @@ export default function GroupPage() {
                       <span className="text-sm font-semibold">{inr(d.price)}</span>
                       {d.eligible && (
                         <div className="flex items-center gap-1">
-                          <button aria-label={`Fewer ${d.name}`} onClick={() => setQty({ ...qty, [d.dish_id]: Math.max(1, (qty[d.dish_id] ?? 1) - 1) })} className="rounded-lg border border-line p-1"><Minus size={12} /></button>
+                          <button aria-label={`Fewer ${d.name}`} onClick={() => setQty({ ...qty, [d.dish_id]: Math.max(1, (qty[d.dish_id] ?? 1) - 1) })} className="rounded-lg border border-line p-1.5"><Minus size={12} /></button>
                           <span className="w-5 text-center text-sm">{qty[d.dish_id] ?? 1}</span>
-                          <button aria-label={`More ${d.name}`} onClick={() => setQty({ ...qty, [d.dish_id]: Math.min(10, (qty[d.dish_id] ?? 1) + 1) })} className="rounded-lg border border-line p-1"><Plus size={12} /></button>
+                          <button aria-label={`More ${d.name}`} onClick={() => setQty({ ...qty, [d.dish_id]: Math.min(10, (qty[d.dish_id] ?? 1) + 1) })} className="rounded-lg border border-line p-1.5"><Plus size={12} /></button>
                           <Button className="ml-1 px-3 py-1.5" onClick={() => add(d)} disabled={busy === d.dish_id}>Add</Button>
                         </div>
                       )}
@@ -150,7 +155,7 @@ export default function GroupPage() {
           )}
         </section>
 
-        <aside className="h-fit rounded-2xl border border-line bg-paper p-4" aria-label="Group cart" data-testid="group-cart">
+        <aside id="group-cart" className="h-fit scroll-mt-4 rounded-2xl border border-line bg-paper p-4 lg:sticky lg:top-4" aria-label="Group cart" data-testid="group-cart">
           <h2 className="mb-2 font-semibold">Group cart</h2>
           {!g.items.length ? <p className="text-sm text-ink-soft">Nothing yet. Be the first to add something!</p> : (
             <ul className="space-y-2 text-sm">
@@ -168,6 +173,9 @@ export default function GroupPage() {
           <p className="mt-2 text-xs text-ink-soft">{g.participants.length} {g.participants.length === 1 ? "person" : "people"} · the host reviews the total and confirms the order.</p>
           <Link to="/" className="mt-3 inline-flex items-center gap-1 text-xs text-saffron"><Sparkles size={12} aria-hidden />Twiggy Genie</Link>
         </aside>
+        <a href="#group-cart" className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-cream shadow-lg lg:hidden" data-testid="group-cart-bar">
+          <span>Group cart · {g.items.reduce((n, i) => n + i.quantity, 0)} item{g.items.reduce((n, i) => n + i.quantity, 0) === 1 ? "" : "s"}</span><span>{inr(g.subtotal)}</span>
+        </a>
       </div>
     </div>
   );

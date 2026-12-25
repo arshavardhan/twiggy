@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import Principal, current
-from app.api.schemas import (ApproveIn, CancelIn, CartItemIn, EvalTokenIn, GroupCreateIn, GroupItemIn, LoginIn,
+from app.api.schemas import (ApproveIn, DemoIn, CancelIn, CartItemIn, EvalTokenIn, GroupCreateIn, GroupItemIn, LoginIn,
                              PlaceIn, ProfileIn, SignupIn)
 from app.config import get_settings
 from app.db import get_session, session_scope
@@ -52,6 +52,27 @@ async def login(body: LoginIn, request: Request, s: AsyncSession = Depends(get_s
     return {"token": token, "user": {"id": str(user.id), "email": user.email}, "profile": profile_view(p)}
 
 
+@router.post("/auth/demo")
+async def demo_login(request: Request, body: DemoIn | None = None,
+                     s: AsyncSession = Depends(get_session, scope="function")):
+    """One-click sign-in to a public demo account (the ones listed in the README), so reviewers can try Genie
+    without typing credentials. The demo accounts are created on first use if they don't exist yet."""
+    from sqlalchemy import select as _select
+
+    from app import seed_demo
+    from app.models import User
+    st = get_settings()
+    _limit(request, "demo-login", st.signup_rate_per_minute, "Too many demo sign-ins, try again in a minute.")
+    email = f"demo.{(body or DemoIn()).account}@twiggy.app"
+    user = (await s.execute(_select(User).where(User.email == email))).unique().scalar_one_or_none()
+    if user is None:
+        await seed_demo.seed()
+        user = (await s.execute(_select(User).where(User.email == email))).unique().scalar_one()
+    token = await auth_svc.issue_token(s, user)
+    p = await auth_svc.get_profile(s, user.id)
+    return {"token": token, "user": {"id": str(user.id), "email": user.email}, "profile": profile_view(p)}
+
+
 @router.post("/auth/logout")
 async def logout(me: Principal = Depends(current), s: AsyncSession = Depends(get_session, scope="function")):
     await auth_svc.logout(s, me.token)
@@ -88,6 +109,47 @@ async def assistant_token(request: Request, me: Principal = Depends(current),
     token = await auth_svc.issue_token(s, me.user, hours=st.assistant_token_ttl_hours)
     expires = clock.now() + timedelta(hours=st.assistant_token_ttl_hours)
     return {"token": token, "expires_at": expires.isoformat(), "mcp_url": "/mcp"}
+
+
+def _is_connection_token(t) -> bool:
+    """Connection tokens live 30 days; web sessions 7 days and test tokens 24 h (no schema change needed)."""
+    return t.created_at is not None and (t.expires_at - t.created_at).total_seconds() > 8 * 24 * 3600
+
+
+@router.get("/auth/assistant-tokens")
+async def list_assistant_tokens(me: Principal = Depends(current),
+                                s: AsyncSession = Depends(get_session, scope="function")):
+    """This user's active connection tokens (never the token values: only when they were made and expire)."""
+    from sqlalchemy import select as _select
+
+    from app import clock
+    from app.models import AuthToken
+    rows = (await s.execute(_select(AuthToken).where(AuthToken.user_id == me.user.id, AuthToken.revoked_at.is_(None),
+                                                     AuthToken.expires_at > clock.now())
+                            .order_by(AuthToken.created_at.desc()))).scalars().all()
+    return {"tokens": [{"id": str(t.id), "created_at": t.created_at.isoformat(), "expires_at": t.expires_at.isoformat()}
+                       for t in rows if _is_connection_token(t)]}
+
+
+@router.delete("/auth/assistant-tokens/{token_id}")
+async def revoke_assistant_token(token_id: str, me: Principal = Depends(current),
+                                 s: AsyncSession = Depends(get_session, scope="function")):
+    """Disconnect an assistant: revoke one of this user's connection tokens."""
+    import uuid as _uuid
+
+    from app import clock
+    from app.models import AuthToken
+    from app.services import auth as _auth
+    try:
+        tid = _uuid.UUID(token_id)
+    except ValueError:
+        raise DomainError("NOT_FOUND", "No such connection token.", status=404) from None
+    t = await s.get(AuthToken, tid)
+    if t is None or t.user_id != me.user.id or not _is_connection_token(t) or t.revoked_at is not None:
+        raise DomainError("NOT_FOUND", "No such connection token.", status=404)
+    t.revoked_at = clock.now()
+    _auth._TOKEN_CACHE.pop(t.token_hash, None)
+    return {"ok": True}
 
 
 # ------------------------------------------------------------------ evaluation token (exact contract)

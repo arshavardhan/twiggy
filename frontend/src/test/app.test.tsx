@@ -153,8 +153,9 @@ describe("orders", () => {
     });
     renderApp(`/orders/${order.order_id}`);
     expect(await screen.findByRole("heading", { name: "Spice Route" })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText(/PREPARING → OUT_FOR_DELIVERY/)).toBeInTheDocument());
-    expect(screen.getAllByText("OUT FOR DELIVERY").length).toBeGreaterThan(0);
+    // the live update reaches the status badge and the plain-language updates list (no raw status codes)
+    await waitFor(() => expect(screen.getAllByText("Out for delivery").length).toBeGreaterThan(1));
+    expect(screen.queryByText(/OUT_FOR_DELIVERY/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /cancel order/i })).not.toBeInTheDocument();
   });
 

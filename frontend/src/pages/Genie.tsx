@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Cloud, CloudRain, Headphones, MessageSquarePlus, Mic, MicOff, SendHorizonal, Snowflake, Sparkles, Sun,
+import { Cloud, CloudRain, Headphones, History, MessageSquarePlus, ShoppingBag, Mic, MicOff, SendHorizonal, Snowflake, Sparkles, Sun,
   Volume2, VolumeX } from "lucide-react";
 import { api, ApiError, chatStream, inr, restaurantTitle } from "../api/client";
 import type { Cart, ChatMessage, Order, Suggestions, TraceStep } from "../api/types";
 import { CartPanel } from "../components/CartPanel";
+import { Sheet } from "../components/Sheet";
 import { OptionsCard, OrderCard, PreviewCard } from "../components/Cards";
 import { AnswerPopup } from "../components/AnswerPopup";
 import { GroupCard } from "../components/GroupCard";
@@ -46,6 +47,13 @@ export default function Genie() {
   const voice = useVoice((t) => send(t));
   const toast = useToast();
   const [popupClosed, setPopupClosed] = useState("");
+  const [sheet, setSheet] = useState<"history" | "cart" | null>(null);
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 640);
+  useEffect(() => {
+    const onResize = () => setNarrow(window.innerWidth < 640);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const endRef = useRef<HTMLDivElement>(null);
 
   // Each cart update gets a sequence number; a response older than the newest applied one is dropped, so a slow
@@ -171,25 +179,60 @@ export default function Genie() {
   const popupKey = `${awaiting}:${lastPreview?.confirmation_id ?? ""}:${messages.length}`;
 
   function onSubmit(e: FormEvent) { e.preventDefault(); send(input); }
+  function newChat() { setMessages([]); setConversationId(null); setAwaiting(null); }
+  const closeSheet = useCallback(() => setSheet(null), []);
+  const itemCount = cart && !cart.is_empty ? cart.items.reduce((n, i) => n + i.quantity, 0) : 0;
+  const cartPanel = (bare = false) => (
+    <CartPanel cart={cart} loading={cartLoading} busy={busy} bare={bare}
+      onQty={(id, q) => mutateCart(() => api.setQty(id, q))} onRemove={(id) => mutateCart(() => api.removeItem(id))} />
+  );
+
+  const historyList = (
+    <>
+      <div className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">History</div>
+      <ul className="space-y-1 overflow-y-auto text-sm">
+        {history.map((h) => (
+          <li key={h.id}><button onClick={() => { loadConversation(h.id); setSheet(null); }}
+            className={`w-full truncate rounded-lg px-2 py-2 text-left hover:bg-line/60 ${h.id === conversationId ? "bg-line/80 font-medium" : "text-ink-soft"}`}>{h.title}</button></li>
+        ))}
+        {!history.length && <li className="text-xs text-ink-soft">No conversations yet.</li>}
+      </ul>
+    </>
+  );
 
   return (
-    <div className="mx-auto grid h-full max-w-7xl gap-4 p-3 lg:grid-cols-[220px_1fr_340px] lg:p-4">
-      <aside className="hidden flex-col gap-2 lg:flex" aria-label="Conversations">
-        <button onClick={() => { setMessages([]); setConversationId(null); setAwaiting(null); }}
+    <div className="mx-auto grid h-full max-w-7xl gap-3 p-2 sm:p-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-4 lg:p-4 xl:grid-cols-[220px_minmax(0,1fr)_340px]">
+      <aside className="hidden min-h-0 flex-col gap-2 xl:flex" aria-label="Conversations">
+        <button onClick={newChat}
           className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-semibold hover:border-saffron">
           <MessageSquarePlus size={16} aria-hidden />New chat</button>
-        <div className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">History</div>
-        <ul className="space-y-1 overflow-y-auto text-sm">
-          {history.map((h) => (
-            <li key={h.id}><button onClick={() => loadConversation(h.id)}
-              className={`w-full truncate rounded-lg px-2 py-1.5 text-left hover:bg-line/60 ${h.id === conversationId ? "bg-line/80 font-medium" : "text-ink-soft"}`}>{h.title}</button></li>
-          ))}
-          {!history.length && <li className="text-xs text-ink-soft">No conversations yet.</li>}
-        </ul>
+        {historyList}
       </aside>
 
-      <section className="flex min-h-0 flex-col rounded-2xl border border-line bg-paper" aria-label="Genie chat">
-        <div className="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+      <Sheet open={sheet === "history"} onClose={closeSheet} side="left" title="Your chats">
+        <button onClick={() => { newChat(); closeSheet(); }}
+          className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2.5 text-sm font-semibold hover:border-saffron">
+          <MessageSquarePlus size={16} aria-hidden />New chat</button>
+        {historyList}
+      </Sheet>
+      <Sheet open={sheet === "cart"} onClose={closeSheet} side="bottom" title="Your cart">
+        {cartError && <p role="alert" className="mb-2 rounded-lg bg-chili-soft px-3 py-2 text-xs text-chili">{cartError}</p>}
+        <div className="min-h-[40dvh] flex-1">{cartPanel(true)}</div>
+      </Sheet>
+
+      <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-line bg-paper" aria-label="Genie chat">
+        <div className="flex items-center gap-1.5 border-b border-line px-2 py-1.5 xl:hidden" data-testid="chat-toolbar">
+          <button onClick={() => setSheet("history")} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-ink-soft hover:bg-line/60 hover:text-ink">
+            <History size={16} aria-hidden />Chats</button>
+          <button onClick={newChat} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-ink-soft hover:bg-line/60 hover:text-ink">
+            <MessageSquarePlus size={16} aria-hidden />New</button>
+          <button onClick={() => setSheet("cart")} data-testid="cart-button" aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
+            className={`ml-auto inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold lg:hidden ${itemCount ? "bg-ink text-cream" : "border border-line text-ink-soft"}`}>
+            <ShoppingBag size={16} aria-hidden />
+            {itemCount ? <><span>{itemCount}</span><span className="opacity-60">·</span><span>{inr(cart!.total)}</span></> : <span>Cart</span>}
+          </button>
+        </div>
+        <div className="min-w-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4" aria-live="polite">
           {!messages.length && (
             <div className="mx-auto mt-6 max-w-lg text-center">
               <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-saffron-soft text-saffron"><Sparkles size={22} aria-hidden /></span>
@@ -265,18 +308,17 @@ export default function Genie() {
             {voice.listening ? <MicOff size={18} /> : <Mic size={18} />}
           </button>
           <label htmlFor="msg" className="sr-only">Message Genie</label>
-          <textarea id="msg" rows={1} value={voice.listening ? voice.interim : input} onChange={(e) => setInput(e.target.value)} placeholder={voice.listening ? "Listening…" : "Ask Genie… e.g. biryani under ₹400 in 40 min"}
+          <textarea id="msg" rows={1} value={voice.listening ? voice.interim : input} onChange={(e) => setInput(e.target.value)} placeholder={voice.listening ? "Listening…" : narrow ? "Ask Genie…" : "Ask Genie… e.g. biryani under ₹400 in 40 min"}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-            className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-saffron" />
+            className="max-h-32 min-h-[44px] min-w-0 flex-1 resize-none rounded-xl border border-line px-3 py-2.5 text-base outline-none focus:border-saffron sm:text-sm" />
           <button type="submit" disabled={busy || !input.trim()} aria-label="Send"
             className="grid h-11 w-11 place-items-center rounded-xl bg-saffron text-white disabled:bg-saffron/40"><SendHorizonal size={18} /></button>
         </form>
       </section>
 
-      <div className="min-h-[280px] lg:min-h-0">
+      <div className="hidden min-h-0 flex-col lg:flex">
         {cartError && <p role="alert" className="mb-2 rounded-lg bg-chili-soft px-3 py-2 text-xs text-chili">{cartError}</p>}
-        <CartPanel cart={cart} loading={cartLoading} busy={busy}
-          onQty={(id, q) => mutateCart(() => api.setQty(id, q))} onRemove={(id) => mutateCart(() => api.removeItem(id))} />
+        {cartPanel()}
       </div>
     </div>
   );

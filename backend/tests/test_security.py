@@ -162,3 +162,28 @@ def test_assistant_token_is_rate_limited(http):
     codes = [http.post("/api/auth/assistant-token", headers={"Authorization": f"Bearer {tok}"}).status_code
              for _ in range(7)]
     assert codes[:5] == [200] * 5 and 429 in codes[5:]
+
+
+def test_demo_login_signs_in_a_public_demo_account(http):
+    r = http.post("/api/auth/demo", json={"account": "jain"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["user"]["email"] == "demo.jain@twiggy.app" and d["profile"]["diet"] == "jain"
+    assert http.get("/api/auth/me", headers=auth(d["token"])).json()["user"]["email"] == "demo.jain@twiggy.app"
+    assert http.post("/api/auth/demo", json={"account": "admin"}).status_code == 422   # only the listed demos
+
+
+async def test_connection_tokens_can_be_listed_and_revoked(server, http):
+    from tests.test_mcp import call, mcp_client
+    session, other = make_token(http), make_token(http)
+    conn = http.post("/api/auth/assistant-token", headers=auth(session)).json()["token"]
+    listed = http.get("/api/auth/assistant-tokens", headers=auth(session)).json()["tokens"]
+    assert len(listed) == 1 and set(listed[0]) == {"id", "created_at", "expires_at"}   # never the token value
+    tid = listed[0]["id"]
+    assert http.delete(f"/api/auth/assistant-tokens/{tid}", headers=auth(other)).status_code == 404   # owner only
+    async with mcp_client(server, conn) as c:
+        assert (await call(c, "view_cart"))["ok"]
+    assert http.delete(f"/api/auth/assistant-tokens/{tid}", headers=auth(session)).status_code == 200
+    assert http.get("/api/auth/assistant-tokens", headers=auth(session)).json()["tokens"] == []
+    assert http.get("/api/auth/me", headers=auth(conn)).status_code == 401              # disconnected at once
+    assert http.get("/api/auth/me", headers=auth(session)).status_code == 200           # the web session stays

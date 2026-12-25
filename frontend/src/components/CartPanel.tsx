@@ -3,11 +3,11 @@ import { byRestaurant, inr } from "../api/client";
 import type { Cart } from "../api/types";
 import { DietBadge, Spice } from "./ui";
 
-export function CartPanel({ cart, loading, onQty, onRemove, busy }:
-  { cart: Cart | null; loading: boolean; onQty: (id: string, q: number) => void; onRemove: (id: string) => void; busy?: boolean }) {
+export function CartPanel({ cart, loading, onQty, onRemove, busy, bare }:
+  { cart: Cart | null; loading: boolean; onQty: (id: string, q: number) => void; onRemove: (id: string) => void; busy?: boolean; bare?: boolean }) {
   return (
     <aside aria-label="Cart" className="flex h-full flex-col rounded-2xl border border-line bg-paper" data-testid="cart-panel">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+      <div className={`items-center gap-2 border-b border-line px-4 py-3 ${bare ? "hidden" : "flex"}`}>
         <ShoppingBag size={18} aria-hidden /><h2 className="font-display text-base font-bold">Your cart</h2>
         {cart && !cart.is_empty && <span className="ml-auto text-xs text-ink-soft">v{cart.cart_version}</span>}
       </div>
@@ -37,9 +37,9 @@ export function CartPanel({ cart, loading, onQty, onRemove, busy }:
                         {i.allergens && i.allergens.length > 0 && <span className="text-[11px] text-ink-soft">contains {i.allergens.join(", ").replace(/_/g, " ")}</span>}
                       </div>
                       <div className="mt-1.5 flex items-center gap-1">
-                        <button aria-label={`Decrease ${i.name}`} disabled={busy} onClick={() => i.quantity > 1 ? onQty(i.dish_id, i.quantity - 1) : onRemove(i.dish_id)} className="rounded-lg border border-line p-1 hover:bg-cream"><Minus size={12} /></button>
+                        <button aria-label={`Decrease ${i.name}`} disabled={busy} onClick={() => i.quantity > 1 ? onQty(i.dish_id, i.quantity - 1) : onRemove(i.dish_id)} className="rounded-lg border border-line p-1.5 hover:bg-cream lg:p-1"><Minus size={12} /></button>
                         <span className="w-6 text-center text-sm" aria-label="quantity">{i.quantity}</span>
-                        <button aria-label={`Increase ${i.name}`} disabled={busy} onClick={() => onQty(i.dish_id, i.quantity + 1)} className="rounded-lg border border-line p-1 hover:bg-cream"><Plus size={12} /></button>
+                        <button aria-label={`Increase ${i.name}`} disabled={busy} onClick={() => onQty(i.dish_id, i.quantity + 1)} className="rounded-lg border border-line p-1.5 hover:bg-cream lg:p-1"><Plus size={12} /></button>
                         <button aria-label={`Remove ${i.name}`} disabled={busy} onClick={() => onRemove(i.dish_id)} className="ml-auto rounded-lg p-1 text-ink-soft hover:text-chili"><Trash2 size={14} /></button>
                       </div>
                     </li>

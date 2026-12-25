@@ -359,14 +359,25 @@ examples/          mcp_client.py: order over MCP from your own code
 
 ## AI usage log
 
-| What | How AI was used |
+**Tools:** Claude (agentic coding assistant) wrote most of the code, tests and docs. Google Antigravity made a few
+fixes. Gemini runs inside the app at runtime.
+
+**What I did:** set the requirements and priorities from the brief, supplied the official dataset and API keys, set up
+and deployed Vercel and Neon, tested every build on the live site, reported bugs with screen recordings, and made the
+trade-off calls (for example: budget policy, multi-restaurant carts, keeping tool internals out of the user's view).
+
+| Area | How AI was used |
 |---|---|
-| Planning | An AI assistant (Claude) helped review the brief, find gaps in it and draft the implementation plan (`docs/IMPLEMENTATION_PLAN.md`) |
-| Code | Backend, MCP server, agent, frontend, tests and scripts were written with Claude as a pair programmer. I directed the design, reviewed the changes and ran everything locally |
-| Data | Claude profiled the dataset and found its quirks (spice 0–5, no fish allergen tag, injected descriptions, missing dishes per city), documented in `data/PROVENANCE.md` |
-| Debugging | Eval failures and UI bugs from my own testing (e.g. the cart conflict when switching restaurants) were diagnosed and fixed with Claude |
-| Security review | Claude checked the repo for secrets before publishing and found an outdated React Router and missing login rate limits; both fixed |
-| At runtime | Genie can use Gemini to understand requests. It only turns text into a structured intent; safety rules and confirmations are enforced in code |
+| Planning | Claude reviewed the brief with me, flagged gaps and drafted the implementation plan (`docs/IMPLEMENTATION_PLAN.md`) |
+| Code | Claude wrote the backend, MCP server, LangGraph agent, React frontend, tests and scripts from my requirements, in short iterations that I ran and checked |
+| Data | Claude profiled the official dataset and documented its quirks (spice 0–5, no fish allergen tag, injected descriptions, dishes missing per city) in `data/PROVENANCE.md` |
+| Debugging | I reproduced bugs on the live site and recorded them (chat lock on Vercel, stale cart panel, slow steps, "teekha" ignored); Claude diagnosed and fixed them, and Antigravity fixed the stream parser and part of the menu batching |
+| Evaluation | Claude built the eval runner; the first run scored 37/40, and the fixes were made in code, not in the expectations (see Evaluation) |
+| Security | Claude scanned the repo and its history for secrets before publishing, and found an outdated React Router and missing login rate limits; both fixed |
+| At runtime | Genie uses Gemini only to turn a message into a structured intent; diet, allergen, budget and confirmation rules are enforced in code |
+
+**How the history looks:** the project was developed locally and pushed in batches, so the commit history is shorter
+than the work behind it (the first commit holds most of the initial build).
 
 ---
 

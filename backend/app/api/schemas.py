@@ -100,3 +100,7 @@ class GroupItemIn(BaseModel):
     allergens: list[str] = Field(default_factory=list, max_length=20)
     dish_id: str = Field(min_length=1, max_length=60)
     quantity: int = Field(default=1, ge=1, le=10)
+
+
+class DemoIn(BaseModel):
+    account: Literal["veg", "jain", "nonveg"] = "veg"

@@ -6,10 +6,10 @@ import { FINAL, useLiveOrder } from "../hooks/useLiveOrder";
 
 export function OptionsCard({ options, onPick, disabled }: { options: Option[]; onPick: (i: number) => void; disabled?: boolean }) {
   return (
-    <div className="mt-2 grid gap-2 sm:grid-cols-3">
+    <div className="-mx-3 mt-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0" data-testid="options-row">
       {options.map((o, i) => (
         <button key={o.dish_id} disabled={disabled} onClick={() => onPick(i + 1)}
-          className="rounded-xl border border-line bg-paper p-3 text-left transition hover:border-saffron disabled:opacity-60">
+          className="w-[72%] shrink-0 snap-start rounded-xl border border-line bg-paper p-3 text-left transition hover:border-saffron disabled:opacity-60 sm:w-auto">
           <div className="text-xs font-medium text-ink-soft">Option {i + 1}</div>
           <div className="mt-0.5 line-clamp-2 font-semibold leading-snug">{o.name}</div>
           <div className="mt-1 truncate text-xs text-ink-soft">{o.restaurant_name}</div>

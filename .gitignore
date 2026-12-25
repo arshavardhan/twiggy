@@ -24,3 +24,4 @@ Thumbs.db
 
 # local helper prompt, not part of the submission
 ANTIGRAVITY_FIX_PROMPT.md
+GEMINI_EVAL_PROMPT.md
